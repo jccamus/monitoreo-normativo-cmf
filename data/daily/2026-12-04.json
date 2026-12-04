@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-04",
+  "generated_at": "2026-12-04T19:31:53.307530+00:00",
+  "new_entries": [
+    {
+      "clave": "2026_2380",
+      "fecha": "2026-12-04",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": null,
+      "documento": {
+        "tipo": "Circular",
+        "numero": 2380,
+        "fuente": "pdf",
+        "anio": 2026
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "EJECUTA ACUERDO DEL CONSEJO DE LA COMISION PARA EL MERCADO FINANCIERO QUE APRUEBA LA EMISIÓN DE LA CIRCULAR QUE MODIFICA CIRCULAR N°1.147 QUE IMPARTE INSTRUCCIÓN SOBRE TERMINO DE VIGENCIA DEL SEGURO OBLIGATORIO DE ACCIDENTES PERSONALES DE LA LEY Nº 18.490, PARA VEHICULOS NUEVOS.",
+      "url_documento": "https://www.cmfchile.cl/normativa/cir_2380_2026.pdf",
+      "parsed": true,
+      "modifica": [
+        {
+          "norma": "Circular N°1147",
+          "numero_norma": 1147,
+          "tipo_norma": "Circular",
+          "seccion_romana": null,
+          "acciones": [
+            "Modifícase"
+          ],
+          "vigencia": {},
+          "fuente": "descripcion_cmf"
+        }
+      ],
+      "vigencia": {
+        "inicio": "inmediata",
+        "fuente": "seccion"
+      },
+      "ran_referencias": [],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "tema": "MODIFICA CIRCULAR N°1.147 EN LOS TÉRMINOS QUE INDICA",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [
+          {
+            "tipo": "Circular",
+            "numero": 1147,
+            "anio": 1994,
+            "fecha": "1994-01-17",
+            "url": "https://www.cmfchile.cl/normativa/cir_1147_1994.pdf"
+          }
+        ],
+        "deroga_a": []
+      },
+      "fecha_listado": "2026-12-04"
+    }
+  ]
+}
