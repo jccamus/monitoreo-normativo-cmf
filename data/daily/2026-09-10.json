@@ -58,7 +58,8 @@
       },
       "fecha_listado": "2026-09-08",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0575",
@@ -115,7 +116,8 @@
       },
       "fecha_listado": "2026-09-08",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_2375",
@@ -172,7 +174,8 @@
       },
       "fecha_listado": "2026-08-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0572",
@@ -231,7 +234,8 @@
       },
       "fecha_listado": "2026-07-27",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0571",
@@ -728,7 +732,21 @@
       },
       "fecha_listado": "2026-07-27",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2026-10-27",
+          "precision": "dia",
+          "texto": "Los corredores de bolsa de productos que a la fecha se encuentren inscritos en el Registro que lleva esta Comisión, deberán remitir a través de CMF Supervisa su código de autorregulación para aprobación de la Comisión, conforme a lo establecido en la sección II del…",
+          "sujeto": "Los corredores de bolsa de productos"
+        },
+        {
+          "fecha": "2027-02-01",
+          "precision": "dia",
+          "texto": "Previo al 1 de febrero de 2027, cada intermediario deberá comunicar a este Servicio, mediante una presentación por CMF Supervisa, la metodología que utilizará para el cálculo del patrimonio por riesgo de tasas de interés detallado en la sección I.C.2.1 del Capítulo 3 de esta normativa, indicando su…",
+          "sujeto": "cada intermediario"
+        }
+      ]
     },
     {
       "clave": "2026_0570",
@@ -842,7 +860,8 @@
       },
       "fecha_listado": "2026-06-23",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_2372",
@@ -882,7 +901,8 @@
       },
       "fecha_listado": "2026-06-22",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0569",
@@ -956,7 +976,8 @@
       },
       "fecha_listado": "2026-06-01",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0567",
@@ -1226,7 +1247,8 @@
           "numero": 108,
           "motivo": "Es la Circular N°108 de Cooperativas (serie ex-SBIF), no la Circular N°108 de la CMF, y la NCG 567 deroga sólo «determinadas disposiciones»."
         }
-      ]
+      ],
+      "obligaciones": []
     },
     {
       "clave": "2026_0560",
@@ -1285,7 +1307,8 @@
       },
       "fecha_listado": "2026-03-13",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0558",
@@ -1323,7 +1346,8 @@
       },
       "fecha_listado": "2026-01-07",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0555",
@@ -1369,7 +1393,8 @@
       },
       "fecha_listado": "2025-12-01",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0552",
@@ -1403,7 +1428,8 @@
       },
       "fecha_listado": "2025-11-05",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2367",
@@ -1456,7 +1482,8 @@
       },
       "fecha_listado": "2025-10-21",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1382",
@@ -1504,7 +1531,8 @@
       },
       "fecha_listado": "2025-09-04",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0543",
@@ -1569,7 +1597,8 @@
       },
       "fecha_listado": "2025-08-01",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0541",
@@ -1847,7 +1876,8 @@
           "serie": "de Empresas Operadoras de Tarjetas de Pago",
           "accion": "modifica"
         }
-      ]
+      ],
+      "obligaciones": []
     },
     {
       "clave": "2025_0540",
@@ -1889,7 +1919,8 @@
       },
       "fecha_listado": "2025-07-14",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0539",
@@ -1945,7 +1976,8 @@
       },
       "fecha_listado": "2025-06-30",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0538",
@@ -1993,7 +2025,8 @@
       },
       "fecha_listado": "2025-06-17",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0537",
@@ -2042,7 +2075,8 @@
           "serie": "de Empresas Emisoras de Tarjetas de Pago",
           "accion": "modifica"
         }
-      ]
+      ],
+      "obligaciones": []
     },
     {
       "clave": "2025_0536",
@@ -2080,7 +2114,8 @@
       },
       "fecha_listado": "2025-04-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0535",
@@ -2118,7 +2153,8 @@
       },
       "fecha_listado": "2025-04-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2361",
@@ -2287,7 +2323,8 @@
       },
       "fecha_listado": "2025-01-08",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0529",
@@ -2356,7 +2393,8 @@
       },
       "fecha_listado": "2024-12-27",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0518",
@@ -2417,7 +2455,8 @@
       },
       "fecha_listado": "2024-10-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_1340",
@@ -2461,7 +2500,8 @@
       },
       "fecha_listado": "2024-10-02",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0515",
@@ -2921,7 +2961,16 @@
         ]
       },
       "fecha_listado": "2024-07-25",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [
+        {
+          "fecha": "2025-05-30",
+          "precision": "dia",
+          "texto": "es certificadoras de modelos de prevención de delitos, sociedades administradoras de sistemas de compensación y liquidación, empresas de depósito de valores, liquidadores de siniestros, oficinas de representación de bancos extranjeros en Chile, instituciones de garantía recíproca y demás sujetos…",
+          "sujeto": null
+        }
+      ],
+      "otras_series": []
     },
     {
       "clave": "2024_0512",

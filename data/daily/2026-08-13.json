@@ -41,7 +41,20 @@
       },
       "fecha_listado": "2026-08-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2028-08-11",
+          "precision": "dia",
+          "calculo": {
+            "fecha_base": "2027-08-11",
+            "expresion": "1 año desde la entrada en vigencia",
+            "texto": "plazo de un año contado desde la entrada en vigencia"
+          },
+          "texto": "En cualquier caso, deberán adecuarse a más tardar dentro del plazo de un año contado desde la entrada en vigencia",
+          "sujeto": null
+        }
+      ]
     }
   ]
 }

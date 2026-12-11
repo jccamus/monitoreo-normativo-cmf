@@ -36,7 +36,8 @@
       },
       "fecha_listado": "2026-02-27",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_2369",
@@ -110,7 +111,8 @@
       },
       "fecha_listado": "2026-02-09",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0559",
@@ -157,7 +159,15 @@
       },
       "fecha_listado": "2026-02-09",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2026-04-30",
+          "precision": "dia",
+          "texto": "Las entidades a que se refiere esta norma que, a la fecha de su publicación estuvieren prestando alguno de los servicios a que se refiere esta normativa, deberán cumplir con la obligación de información antes referida a más tardar el 30 de abril de 2026, identificando de manera precisa los…",
+          "sujeto": "Las entidades"
+        }
+      ]
     },
     {
       "clave": "2026_2368",
@@ -191,7 +201,8 @@
       },
       "fecha_listado": "2026-01-30",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_1403",
@@ -251,7 +262,8 @@
       },
       "fecha_listado": "2026-01-22",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_1402",
@@ -281,7 +293,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2026-01-22",
-      "fecha_fuente": "listado"
+      "fecha_fuente": "listado",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2025_0557",
@@ -355,7 +369,8 @@
       },
       "fecha_listado": "2025-12-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0556",
@@ -408,7 +423,8 @@
       },
       "fecha_listado": "2025-12-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1394",
@@ -457,7 +473,8 @@
       },
       "fecha_listado": "2025-11-24",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0554",
@@ -529,7 +546,15 @@
       },
       "fecha_listado": "2025-11-21",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2026-09-30",
+          "precision": "dia",
+          "texto": "Para el caso de aquellas garantías que aún deban actualizarse dentro del periodo 2026, se deberá reportar la información que se solicita en la sección I del Anexo N°3, a más tardar al 30 de septiembre del 2026.” 9) Modificaciones al “Anexo N°1 Manual del Sistema de información de Fondos (MSI de…",
+          "sujeto": null
+        }
+      ]
     },
     {
       "clave": "2025_0551",
@@ -576,7 +601,8 @@
       },
       "fecha_listado": "2025-11-05",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1387",
@@ -667,7 +693,8 @@
       },
       "fecha_listado": "2025-10-02",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1381",
@@ -722,7 +749,8 @@
       },
       "fecha_listado": "2025-08-28",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0547",
@@ -787,7 +815,8 @@
       },
       "fecha_listado": "2025-08-22",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0546",
@@ -837,7 +866,8 @@
       },
       "fecha_listado": "2025-08-22",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0544",
@@ -890,7 +920,8 @@
       },
       "fecha_listado": "2025-08-07",
       "fecha_fuente": "listado",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1377",
@@ -935,7 +966,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2025-07-31",
-      "fecha_fuente": "listado"
+      "fecha_fuente": "listado",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2025_1376",
@@ -993,7 +1026,8 @@
       },
       "fecha_listado": "2025-07-29",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2366",
@@ -1053,7 +1087,8 @@
       },
       "fecha_listado": "2025-07-28",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1375",
@@ -1126,7 +1161,8 @@
       },
       "fecha_listado": "2025-07-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2365",
@@ -1175,7 +1211,8 @@
       },
       "fecha_listado": "2025-07-08",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2364",
@@ -1218,7 +1255,8 @@
       },
       "fecha_listado": "2025-06-26",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_1368",
@@ -1261,7 +1299,8 @@
       },
       "fecha_listado": "2025-05-14",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_2363",
@@ -1297,7 +1336,8 @@
       },
       "fecha_listado": "2025-05-07",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0534",
@@ -1355,7 +1395,8 @@
           "numero": 12,
           "motivo": "Es la Circular N°12 de 2010 de Auditores Externos (serie ex-SBIF), no la Circular N°12 de la CMF."
         }
-      ]
+      ],
+      "obligaciones": []
     },
     {
       "clave": "2025_2362",
@@ -1421,7 +1462,8 @@
       },
       "fecha_listado": "2025-03-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0533",
@@ -1460,7 +1502,15 @@
       },
       "fecha_listado": "2025-03-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2025-12-11",
+          "precision": "dia",
+          "texto": "Las políticas de elección de directores en filiales a las que se refiere el artículo 92 bis de la Ley N°18.046, deberán ajustarse al contenido mínimo al que se refiere la Sección II de esta normativa y puestas a disposición del público a más tardar el 11 de diciembre de 2025",
+          "sujeto": "Las políticas de elección de directores en filiales"
+        }
+      ]
     },
     {
       "clave": "2025_0532",
@@ -1629,7 +1679,8 @@
       },
       "fecha_listado": "2025-02-28",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0530",
@@ -1692,7 +1743,8 @@
       },
       "fecha_listado": "2025-01-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0528",
@@ -1757,7 +1809,8 @@
       },
       "fecha_listado": "2024-12-27",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0527",
@@ -1825,7 +1878,8 @@
       },
       "fecha_listado": "2024-12-23",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0526",
@@ -1890,7 +1944,8 @@
       },
       "fecha_listado": "2024-12-23",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_1351",
@@ -1944,7 +1999,8 @@
       },
       "fecha_listado": "2024-12-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0523",
@@ -1982,7 +2038,8 @@
       },
       "fecha_listado": "2024-11-29",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0522",
@@ -2016,7 +2073,8 @@
       },
       "fecha_listado": "2024-11-28",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0521",
@@ -2073,7 +2131,8 @@
       },
       "fecha_listado": "2024-11-18",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0519",
@@ -2194,7 +2253,8 @@
       },
       "fecha_listado": "2024-10-28",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_2359",
@@ -2260,7 +2320,8 @@
       },
       "fecha_listado": "2024-10-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_2358",
@@ -2322,7 +2383,8 @@
       },
       "fecha_listado": "2024-10-11",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_1341",
@@ -2395,7 +2457,8 @@
       },
       "fecha_listado": "2024-10-02",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_1336",
@@ -2439,7 +2502,16 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-09-04",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [
+        {
+          "fecha": "2024-10-30",
+          "precision": "dia",
+          "texto": "Los archivos correspondientes a la información reportada dentro de los primeros 7 días hábiles de los meses de junio, julio, agosto y septiembre de 2024, deberán adecuarse a y enviarse rectificados, cuando corresponda, antes del 30 de octubre de 2024",
+          "sujeto": "Los archivos correspondientes a la información reportada dentro de los primeros 7 días hábiles de los meses de junio"
+        }
+      ],
+      "otras_series": []
     },
     {
       "clave": "2024_2357",
@@ -2505,7 +2577,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-08-27",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_2356",
@@ -2582,7 +2656,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-08-26",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_0517",
@@ -2640,7 +2716,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-08-26",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_2354",
@@ -2651,7 +2729,7 @@
         "numero": 402,
         "fecha": "2024-07-25"
       },
-      "ncg": null,
+      "ncg": 314,
       "documento": {
         "tipo": "Circular",
         "numero": 2354,
@@ -2708,7 +2786,16 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-07-30",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [
+        {
+          "fecha": "2025-01-15",
+          "precision": "dia",
+          "texto": "Vigencia La presente norma entrará en vigencia a partir del 1 de diciembre de 2024 y será aplicable a contar de la información de dicho mes, que debe enviarse a más tardar el 15 de enero de 2025",
+          "sujeto": null
+        }
+      ],
+      "otras_series": []
     },
     {
       "clave": "2024_2353",
@@ -2719,7 +2806,7 @@
         "numero": 401,
         "fecha": "2024-07-18"
       },
-      "ncg": null,
+      "ncg": 314,
       "documento": {
         "tipo": "Circular",
         "numero": 2353,
@@ -2771,7 +2858,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-07-25",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_0516",
@@ -2831,7 +2920,9 @@
         ]
       },
       "fecha_listado": "2024-07-25",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_1332",
@@ -2907,7 +2998,16 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-07-25",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [
+        {
+          "fecha": "2024-09-10",
+          "precision": "dia",
+          "texto": "Respecto a los archivos ya enviados a la fecha establecida en el párrafo anterior, y que, de acuerdo con las nuevas instrucciones se requerirían ajustar, deberán rectificarse antes del 10 de septiembre de 2024",
+          "sujeto": null
+        }
+      ],
+      "otras_series": []
     },
     {
       "clave": "2024_0514",
@@ -2954,7 +3054,9 @@
         "deroga_a": []
       },
       "fecha_listado": "2024-07-03",
-      "fecha_fuente": "pdf"
+      "fecha_fuente": "pdf",
+      "obligaciones": [],
+      "otras_series": []
     },
     {
       "clave": "2024_2352",

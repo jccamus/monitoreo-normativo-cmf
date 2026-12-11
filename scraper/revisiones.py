@@ -32,7 +32,9 @@ CSV_PATH = Path(__file__).parent.parent / "data" / "revisiones.csv"
 
 # Columnas que llena la persona. El resto del archivo es contexto para poder
 # decidir sin abrir el PDF, y el cargador lo ignora.
-COLUMNAS_ENTRADA = ("clave", "vigencia", "sin_fecha", "archivos", "nota", "revisado")
+COLUMNAS_ENTRADA = (
+    "clave", "vigencia", "sin_fecha", "archivos", "obligaciones", "nota", "revisado",
+)
 # Columnas de contexto que escribe `revisar.py`.
 COLUMNAS_CONTEXTO = (
     "norma", "fecha_documento", "archivos_detectados", "fechas_candidatas", "pdf",
@@ -125,6 +127,31 @@ def _parse_archivos(valor: str) -> dict[str, str]:
     return fechas
 
 
+# Corrección de los plazos de cumplimiento (`obligaciones`, ver
+# `parser._parse_obligaciones`): `descartar` los quita todos; una lista
+# `2027-01-31=texto;2027-03-31` los reemplaza. Sin texto, se conserva el que
+# el parser leyó para esa fecha, si leyó alguno.
+_DESCARTAR = {"descartar", "ninguna", "no", "-"}
+
+
+def _parse_obligaciones(valor: str) -> list[dict] | None:
+    """None si la celda está vacía; [] para `descartar`; la lista si no."""
+    valor = valor.strip()
+    if not valor:
+        return None
+    if valor.lower() in _DESCARTAR:
+        return []
+    salida = []
+    for parte in valor.split(";"):
+        fecha, _, texto = parte.partition("=")
+        iso, precision = _parse_fecha(fecha)
+        if iso:
+            salida.append({"fecha": iso, "precision": precision, "texto": texto.strip()})
+        elif parte.strip():
+            logger.warning("Obligación con fecha inválida: %r", parte)
+    return salida
+
+
 def cargar(path: Path | None = None) -> dict[str, dict]:
     """Anotaciones válidas, indexadas por `clave`.
 
@@ -167,10 +194,13 @@ def cargar(path: Path | None = None) -> dict[str, dict]:
         nota = (fila.get("nota") or "").strip()
         revisado = (fila.get("revisado") or "").strip()
 
-        if not crudo and not sin_fecha:
+        obligaciones = _parse_obligaciones(fila.get("obligaciones") or "")
+
+        if not crudo and not sin_fecha and obligaciones is None:
             continue  # fila pendiente, todavía sin decidir
 
         anotacion: dict = {
+            "obligaciones": obligaciones,
             "sin_fecha": sin_fecha,
             "nota": nota,
             "revisado": revisado,
@@ -194,6 +224,11 @@ def cargar(path: Path | None = None) -> dict[str, dict]:
                 anotacion["inicio"] = iso
                 anotacion["precision"] = precision
 
+        if not crudo and not sin_fecha:
+            # Sólo corrige plazos de cumplimiento: no dice nada de la vigencia,
+            # así que no puede sacar el documento de los pendientes.
+            anotacion["solo_obligaciones"] = True
+
         anotaciones[clave] = anotacion
 
     if anotaciones:
@@ -215,6 +250,16 @@ def aplicar(entradas: list[dict], anotaciones: dict[str, dict]) -> None:
     for entrada in entradas:
         anotacion = anotaciones.get(entrada.get("clave") or "")
         if not anotacion:
+            continue
+
+        if anotacion.get("obligaciones") is not None:
+            parseadas = {o.get("fecha"): o for o in entrada.get("obligaciones") or []}
+            entrada["obligaciones"] = [
+                {**parseadas.get(o["fecha"], {}), **{k: v for k, v in o.items() if v},
+                 "fuente": "revision_manual"}
+                for o in anotacion["obligaciones"]
+            ]
+        if anotacion.get("solo_obligaciones"):
             continue
 
         entrada["_revision"] = {

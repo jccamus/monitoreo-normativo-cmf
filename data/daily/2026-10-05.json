@@ -39,7 +39,8 @@
         "modifica_a": [],
         "deroga_a": []
       },
-      "fecha_listado": "2026-10-05"
+      "fecha_listado": "2026-10-05",
+      "obligaciones": []
     },
     {
       "clave": "2026_1426",
@@ -75,7 +76,8 @@
         "modifica_a": [],
         "deroga_a": []
       },
-      "fecha_listado": "2026-10-05"
+      "fecha_listado": "2026-10-05",
+      "obligaciones": []
     }
   ]
 }

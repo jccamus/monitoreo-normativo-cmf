@@ -21,6 +21,7 @@ import json
 import logging
 import re
 from collections import Counter
+from difflib import SequenceMatcher
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -893,6 +894,26 @@ def _hitos_agenda(entradas: list[dict], hoy: datetime) -> list[dict]:
             hito["_fuente_vigencia"] = _fuente_vigencia(e)
             hito["_afectadas"] = afectadas[:3]
             hitos.append(hito)
+        # Plazos de cumplimiento: van al mismo riel, pero como tarjeta propia
+        # («Obligación») y una por fecha, no por mes: los tres hitos de la NCG
+        # 579 caen en meses distintos, y dos plazos del mismo mes son dos
+        # tareas distintas. Los reemplazados por una norma posterior no se
+        # muestran (ver `_marcar_obligaciones`).
+        for ob in _obligaciones_vigentes(e):
+            fecha = _parse_iso(ob.get("fecha"))
+            if fecha is None:
+                continue
+            hito = dict(e)
+            hito["_fecha_aplicacion"] = ob["fecha"]
+            hito["_mes"] = fecha.strftime("%Y-%m")
+            hito["_indice_mes"] = _indice_mes(fecha)
+            hito["_inmediata"] = False
+            hito["_precision"] = ob.get("precision") or "dia"
+            hito["_vencida"] = fecha <= hoy
+            hito["_fuente_vigencia"] = "obligacion"
+            hito["_obligacion"] = ob
+            hito["_afectadas"] = afectadas[:3]
+            hitos.append(hito)
     return hitos
 
 
@@ -920,6 +941,213 @@ def _hitos_lejanos(
         (h for h in hitos if h["_indice_mes"] > corte),
         key=lambda h: h["_fecha_aplicacion"],
     )
+
+
+# ── Otras obligaciones ───────────────────────────────────────────────────
+#
+# Plazos de cumplimiento con fecha que no son la vigencia: «deberán presentar,
+# a más tardar el 31 de enero de 2027…» (`parser._parse_obligaciones`). Se
+# muestran en el Calendario como tarjeta «Obligación» y en su propia pestaña,
+# que es la vista de trabajo de quien las implementa.
+
+# Cuánto adelante mira el contador de la pestaña: lo que vence pronto.
+DIAS_BADGE_OBLIGACIONES = 90
+# Qué tan parecidos tienen que ser dos plazos, sin sus fechas, para leer el
+# posterior como reemplazo del anterior. La NCG 564 reescribe el de la 550
+# cambiando «en dicha fecha» por «a dicha fecha» además de la fecha misma.
+_SIMILITUD_REEMPLAZO = 0.85
+
+_FECHA_EN_TEXTO = re.compile(
+    r"\d{1,2}[°º]?\s+de\s+[a-záéíóú]+\s+(?:del?\s+)?\d{4}|\d{1,2}[-/]\d{1,2}[-/]\d{4}",
+    re.IGNORECASE,
+)
+
+
+def _texto_comparable(texto: str) -> str:
+    t = _FECHA_EN_TEXTO.sub(" ", (texto or "").lower())
+    return " ".join(re.sub(r"[^a-záéíóúñ]+", " ", t).split())
+
+
+def _normas_que_toca(e: dict) -> set[tuple[str, int]]:
+    """(tipo, número) de lo que el documento modifica o deroga, por PDF o listado."""
+    salida = set()
+    for m in e.get("modifica") or []:
+        if m.get("numero_norma"):
+            salida.add((m.get("tipo_norma") or "NCG", int(m["numero_norma"])))
+    rel = e.get("relaciones_cmf") or {}
+    for item in (rel.get("modifica_a") or []) + (rel.get("deroga_a") or []):
+        if item.get("tipo") and item.get("numero"):
+            salida.add((item["tipo"], int(item["numero"])))
+    return salida
+
+
+def _marcar_obligaciones(entradas: list[dict]) -> None:
+    """Copia `obligaciones` a `_obligaciones` y marca los plazos reemplazados.
+
+    Una norma posterior puede cambiar el plazo de otra: la NCG 563 reescribe el
+    texto transitorio de la 549 y mueve el plazo del 01-02-2027 al 01-04-2027.
+    Mostrar los dos sería decirle a quien implementa que tiene dos fechas. Se
+    lee como reemplazo cuando B modifica o deroga a A (PDF o listado) y el
+    texto del plazo es el mismo salvo la fecha; si no, se muestran ambos.
+
+    Se calcula al renderizar y no se guarda: sobrevive al reparse y alcanza a
+    las normas que se publiquen después.
+    """
+    por_doc: dict[tuple[str, int], dict] = {}
+    for e in entradas:
+        e["_obligaciones"] = [dict(o) for o in e.get("obligaciones") or []]
+        doc = e.get("documento") or {}
+        if doc.get("tipo") and doc.get("numero"):
+            por_doc[(doc["tipo"], int(doc["numero"]))] = e
+    for b in entradas:
+        if not b["_obligaciones"]:
+            continue
+        for ref in _normas_que_toca(b):
+            a = por_doc.get(ref)
+            if a is None or a is b or not a["_obligaciones"]:
+                continue
+            if (a.get("fecha") or "") > (b.get("fecha") or ""):
+                continue
+            for ob_a in a["_obligaciones"]:
+                for ob_b in b["_obligaciones"]:
+                    parecido = SequenceMatcher(
+                        None, _texto_comparable(ob_a.get("texto")),
+                        _texto_comparable(ob_b.get("texto")),
+                    ).ratio()
+                    if parecido < _SIMILITUD_REEMPLAZO:
+                        continue
+                    ob_a["reemplazada_por"] = {
+                        "norma": _etiqueta_documento(b), "fecha": ob_b["fecha"],
+                        "clave": b.get("clave"),
+                    }
+                    ob_b.setdefault("reemplaza", []).append(
+                        {"norma": _etiqueta_documento(a), "fecha": ob_a["fecha"]})
+
+
+def _obligaciones_vigentes(e: dict) -> list[dict]:
+    """Las obligaciones de la entrada que ninguna norma posterior reemplazó."""
+    obs = e.get("_obligaciones")
+    if obs is None:
+        obs = e.get("obligaciones") or []
+    return [o for o in obs if not o.get("reemplazada_por")]
+
+
+def _id_obligacion(e: dict, ob: dict) -> str:
+    return f'{e.get("clave") or ""}|{ob.get("fecha") or ""}'
+
+
+def _filas_obligaciones(entradas: list[dict], hoy: datetime) -> tuple[list, list]:
+    """(por venir, vencidas): pares (entrada, obligación) ordenados por fecha.
+
+    Las vencidas, sólo las de los últimos `ANIOS_PENDIENTES` años: es una
+    agenda de trabajo, no un archivo histórico.
+    """
+    try:
+        corte = hoy.replace(year=hoy.year - ANIOS_PENDIENTES)
+    except ValueError:
+        corte = hoy.replace(year=hoy.year - ANIOS_PENDIENTES, day=28)
+    por_venir, vencidas = [], []
+    for e in entradas:
+        for ob in _obligaciones_vigentes(e):
+            fecha = _parse_iso(ob.get("fecha"))
+            if fecha is None:
+                continue
+            if fecha >= hoy:
+                por_venir.append((e, ob))
+            elif fecha >= corte:
+                vencidas.append((e, ob))
+    por_venir.sort(key=lambda p: (p[1]["fecha"], p[0].get("clave") or ""))
+    vencidas.sort(key=lambda p: (p[1]["fecha"], p[0].get("clave") or ""), reverse=True)
+    return por_venir, vencidas
+
+
+def _fecha_obligacion(ob: dict) -> str:
+    iso = ob.get("fecha") or ""
+    if len(iso) < 10:
+        return iso
+    mes = _MESES_ES[int(iso[5:7]) - 1]
+    if ob.get("precision") == "mes":
+        return f"{mes} {iso[:4]}"
+    return f"{int(iso[8:10])} {mes[:3]} {iso[:4]}"
+
+
+def _nota_obligacion(ob: dict) -> str:
+    """Procedencia de la fecha y plazos que reemplaza, para la celda de detalle."""
+    partes = []
+    if ob.get("fuente") == "revision_manual":
+        partes.append('<span class="ob-marca es-manual">confirmada</span>')
+    elif ob.get("calculo"):
+        c = ob["calculo"]
+        partes.append(
+            f'<span class="ob-marca es-calculada" title="{html.escape(c.get("expresion", ""))}">'
+            f'calculada: {html.escape(c.get("expresion", ""))}</span>')
+    for r in ob.get("reemplaza") or []:
+        fecha = _fecha_obligacion({"fecha": r["fecha"]})
+        verbo = "Repite" if r["fecha"] == ob.get("fecha") else "Reemplaza"
+        partes.append(
+            f'<span class="ob-marca">{verbo} el plazo del {html.escape(fecha)} '
+            f'de la {html.escape(r["norma"])}</span>')
+    return "".join(partes)
+
+
+def _render_obligaciones(entradas: list[dict], hoy: datetime) -> str:
+    """Pestaña «Otras obligaciones»: la agenda de tareas que fijan las normas."""
+    por_venir, vencidas = _filas_obligaciones(entradas, hoy)
+
+    def filas(pares: list) -> str:
+        salida = []
+        for e, ob in pares:
+            url = e.get("url_documento")
+            pdf = (f' <a class="ob-pdf" href="{html.escape(url)}" target="_blank" '
+                   f'rel="noopener">PDF ↗</a>' if url else "")
+            sujeto = ob.get("sujeto")
+            salida.append(
+                f'<tr data-ob="{html.escape(_id_obligacion(e, ob))}">'
+                f'<td class="ob-fecha">{html.escape(_fecha_obligacion(ob))}</td>'
+                f'<td class="ob-norma"><b>{html.escape(_etiqueta_documento(e))}</b>{pdf}'
+                f'<button type="button" class="ob-listado" data-fila="'
+                f'{html.escape(e.get("clave") or "")}">Ver en el listado</button></td>'
+                f'<td class="ob-texto">{html.escape(ob.get("texto") or "")}'
+                f'{_nota_obligacion(ob)}</td>'
+                f'<td class="ob-sujeto">{html.escape(sujeto) if sujeto else "—"}</td>'
+                f'</tr>'
+            )
+        return "".join(salida)
+
+    cabecera = ('<thead><tr><th>Plazo</th><th>Norma</th><th>Qué hay que hacer</th>'
+                '<th>Quién</th></tr></thead>')
+    intro = (
+        '<p class="ob-nota">Plazos de cumplimiento con fecha que fijan las normas '
+        'y que <b>no son su entrada en vigor</b>: inscribirse, presentar antecedentes, '
+        'adecuar contratos. También aparecen en el Calendario de la Agenda como '
+        '«Obligación». Si una norma posterior cambió el plazo, se muestra sólo el '
+        'vigente. Quedan fuera los plazos recurrentes («el 30 de enero de cada año») '
+        'y los que corren desde un hecho («10 días desde la elección»), porque no '
+        'tienen una fecha que agendar.</p>'
+    )
+    cuerpo_venir = (
+        f'<table class="ob-tabla">{cabecera}<tbody>{filas(por_venir)}</tbody></table>'
+        if por_venir else '<p class="ob-nota">No hay plazos por venir.</p>'
+    )
+    bloque_vencidas = (
+        f'<details class="ob-vencidas"><summary>Vencidas en los últimos '
+        f'{ANIOS_PENDIENTES} años ({len(vencidas)})</summary>'
+        f'<table class="ob-tabla">{cabecera}<tbody>{filas(vencidas)}</tbody></table>'
+        f'</details>' if vencidas else ""
+    )
+    return (
+        f'<section id="otras-obligaciones">'
+        f'<header><h2>Otras obligaciones</h2>'
+        f'<span class="rv-count">{len(por_venir)}</span></header>'
+        f'{intro}<h3 class="ob-h3">Por venir</h3>{cuerpo_venir}{bloque_vencidas}'
+        f'</section>'
+    )
+
+
+def _n_obligaciones_pronto(entradas: list[dict], hoy: datetime) -> int:
+    por_venir, _ = _filas_obligaciones(entradas, hoy)
+    return sum(1 for _, ob in por_venir
+               if (_parse_iso(ob["fecha"]) - hoy).days <= DIAS_BADGE_OBLIGACIONES)
 
 
 # Cuántos años hacia atrás cuenta un documento sin fecha como pendiente. La
@@ -1110,6 +1338,8 @@ def generar_html() -> None:
     # renderizar y no al guardar, para que los datos parseados queden intactos
     # y una anotación nueva sólo requiera regenerar el HTML.
     revisiones.aplicar(entradas, revisiones.cargar())
+    # Después de las anotaciones, que pueden corregir o descartar plazos.
+    _marcar_obligaciones(entradas)
     for e in revisiones.discrepancias(entradas):
         logger.warning(
             "Anotación manual de %s (%s) discrepa del parser, que ahora propone %s "
@@ -1231,6 +1461,8 @@ def _render(
     )
     relevantes_html = _render_cambios_relevantes(grupos_cuerpo, hoy)
     revision_html = _render_revision_manual(entradas, hoy)
+    obligaciones_html = _render_obligaciones(entradas, hoy)
+    n_obligaciones = _n_obligaciones_pronto(entradas, hoy)
     n_revision = sum(1 for e in entradas if _motivo_pendiente(e, hoy))
     # Un solo conteo alimenta las píldoras del Resumen y los botones de filtro,
     # para que no puedan decir cosas distintas.
@@ -1248,6 +1480,13 @@ def _render(
         .replace(
             "__REVISION_BADGE__",
             f'<span class="tab-badge">{n_revision}</span>' if n_revision else "",
+        )
+        .replace("__OBLIGACIONES__", obligaciones_html)
+        .replace(
+            "__OBLIGACIONES_BADGE__",
+            f'<span class="tab-badge es-ob" title="Vencen en los próximos '
+            f'{DIAS_BADGE_OBLIGACIONES} días">{n_obligaciones}</span>'
+            if n_obligaciones else "",
         )
         .replace("__STATS__", stats_html)
         .replace("__FILTROS__", filtros_html)
@@ -1458,6 +1697,13 @@ def _render_como_anotar() -> str:
         'esta lista <b>y</b> aparece en el Calendario de modificaciones en la '
         'fecha anotada, marcado «confirmada» para no confundirlo con lo que se '
         'extrajo del PDF. Refrescar la planilla nunca pisa lo ya escrito.</p>'
+        # Los plazos de cumplimiento se corrigen en la misma planilla, pero no
+        # son pendientes: el documento no aparece en esta lista por ellos.
+        '<p><b>Plazos de «Otras obligaciones»:</b> si uno está mal leído, la '
+        'columna <b>obligaciones</b> de la fila de ese documento (agrégala a mano '
+        'con su <code>clave</code> si no está) acepta <code>descartar</code> o '
+        '<code>2027-01-31=texto;2027-03-31</code>, que reemplaza todos los del '
+        'documento. Sin texto, se conserva el que se leyó para esa fecha.</p>'
         '</details>'
     )
 
@@ -1798,6 +2044,10 @@ _ROTULO_FUENTE = {
     # diferencia, y el tooltip lleva la regla y la base para poder auditarla.
     "calculada": ("es-calculada", "calculada",
                   "Calculada desde el plazo que declara el PDF"),
+    # No es una entrada en vigor sino un plazo de cumplimiento que fija el
+    # documento (ver «Otras obligaciones»).
+    "obligacion": ("es-obligacion", "obligación",
+                   "Plazo de cumplimiento que fija el PDF; no es la vigencia"),
 }
 
 
@@ -1915,7 +2165,11 @@ def _render_ag_riel(
     return (
         f'<div class="ag-sec-head"><h2>Calendario de modificaciones</h2></div>'
         f'{aviso}'
+        f'<div class="ag-filtro-fila">'
         f'<div class="ag-filtro" id="ag-filtro" data-total="{n_ventana}"></div>'
+        f'<label class="ag-toggle-ob" title="Plazos de cumplimiento que no son '
+        f'vigencia (pestaña «Otras obligaciones»)"><input type="checkbox" '
+        f'id="ag-mostrar-ob" checked> Mostrar obligaciones</label></div>'
         f'{_render_ag_nav("arriba")}'
         f'<div class="ag-riel-outer">'
         f'<div class="ag-riel" id="ag-riel" tabindex="0" role="region" '
@@ -2020,6 +2274,11 @@ def _fecha_hito(h: dict) -> str:
     return mes if h.get("_precision") == "mes" else f"{int(iso[8:10])} {mes}"
 
 
+def _normaliza_corto(texto: str, maximo: int) -> str:
+    texto = " ".join(texto.split())
+    return texto if len(texto) <= maximo else texto[:maximo].rsplit(" ", 1)[0] + "…"
+
+
 def _render_ag_tarjeta(h: dict) -> str:
     cls_fuente, rotulo, ayuda = _ROTULO_FUENTE.get(
         h.get("_fuente_vigencia") or "seccion", _ROTULO_FUENTE["seccion"]
@@ -2027,7 +2286,8 @@ def _render_ag_tarjeta(h: dict) -> str:
     # Para una fecha calculada, el tooltip lleva la regla y la fecha base: es
     # lo que permite verificar el dato sin volver al PDF, y la contrapartida
     # de mostrar una fecha que el documento no trae escrita.
-    calculo = _calculo_de(h)
+    ob = h.get("_obligacion")
+    calculo = ob.get("calculo") if ob else _calculo_de(h)
     if calculo:
         ayuda = (f"{ayuda}: {calculo.get('expresion', '')}"
                  f" (base: {calculo.get('fecha_base', '')})")
@@ -2050,6 +2310,22 @@ def _render_ag_tarjeta(h: dict) -> str:
         f'<a href="{html.escape(url)}" target="_blank" rel="noopener">PDF</a>'
         if url else ""
     )
+    if ob:
+        return (
+            f'<div class="ag-tarea es-obligacion{" es-vencida" if h.get("_vencida") else ""}" '
+            f'data-cuerpos="{html.escape("|".join(cuerpos))}">'
+            f'<div class="ag-tarea-top">'
+            f'<span class="ag-tarea-norma">{html.escape(_etiqueta_documento(h))}</span>'
+            f'<span class="ag-tarea-fecha ag-num">{html.escape(_fecha_hito(h))}</span></div>'
+            f'<div class="ag-tarea-desc">{html.escape(_normaliza_corto(ob.get("texto") or "", 140))}</div>'
+            f'<div class="ag-chips"><span class="ag-chip es-ob">obligación</span>'
+            f'{"".join(f"<span class=ag-chip>{html.escape(c)}</span>" for c in cuerpos)}</div>'
+            f'<div class="ag-tarea-links">{pdf}'
+            f'<button type="button" data-ob="{html.escape(_id_obligacion(h, ob))}">'
+            f'Ver en Otras obligaciones</button>'
+            f'<span class="ag-fuente {cls_fuente}" title="{html.escape(ayuda)}">{rotulo}</span>'
+            f'</div></div>'
+        )
     return (
         f'<div class="ag-tarea{" es-vencida" if h.get("_vencida") else ""}" '
         f'data-cuerpos="{html.escape("|".join(cuerpos))}">'
@@ -2474,6 +2750,29 @@ def _render_detalle(e: dict) -> str:
     bloque_plazos = _render_plazos(e.get("vigencia"))
     if bloque_plazos:
         bloques.append(bloque_plazos)
+
+    # Plazos de cumplimiento («Otras obligaciones»). Los reemplazados por una
+    # norma posterior se muestran tachados y con quién los reemplazó: es el
+    # único lugar del sitio donde el plazo original sigue visible.
+    obligaciones = e.get("_obligaciones")
+    if obligaciones is None:
+        obligaciones = e.get("obligaciones") or []
+    if obligaciones:
+        items = []
+        for ob in obligaciones:
+            r = ob.get("reemplazada_por")
+            fecha = html.escape(_fecha_obligacion(ob))
+            if r:
+                items.append(
+                    f'<li><s>{fecha}</s> · reemplazado por la {html.escape(r["norma"])} '
+                    f'({html.escape(_fecha_obligacion({"fecha": r["fecha"]}))})</li>')
+            else:
+                items.append(f'<li><b>{fecha}</b> · '
+                             f'{html.escape(_normaliza_corto(ob.get("texto") or "", 200))}</li>')
+        bloques.append(
+            f'<div class="d-bloque"><span class="d-label">Plazos de cumplimiento</span>'
+            f'<ul class="d-obligaciones">{"".join(items)}</ul></div>'
+        )
 
     modifica = e.get("modifica") or []
     if modifica:
@@ -3602,6 +3901,52 @@ _TEMPLATE = """<!DOCTYPE html>
        declara la regla completa—, mientras que la cláusula de aplicación es un
        respaldo frágil. Compartir color las igualaría. */
     .ag-fuente.es-calculada::before { background: var(--ag-dato-2); }
+    /* «Obligación»: un plazo de cumplimiento, no una entrada en vigor. Borde
+       punteado además del color, para que se distinga también en gris. */
+    .ag-tarea.es-obligacion { border-left: 3px dashed var(--cmf-teal);
+                              background: var(--cmf-teal-50); }
+    .ag-tarea.es-obligacion.es-vencida { border-left-color: var(--ag-dato-3); }
+    .ag-chip.es-ob { background: var(--cmf-teal); color: var(--cmf-white); }
+    .ag-fuente.es-obligacion::before { background: var(--cmf-teal); border-radius: 1px; }
+    .ag-filtro-fila { display: flex; align-items: center; justify-content: space-between;
+                      gap: var(--space-3); flex-wrap: wrap; }
+    .ag-toggle-ob { font-size: var(--fs-xs); color: var(--text-muted); display: inline-flex;
+                    align-items: center; gap: 6px; margin-bottom: var(--space-3);
+                    cursor: pointer; }
+
+    /* Pestaña «Otras obligaciones». */
+    #otras-obligaciones header { display: flex; align-items: center; gap: var(--space-3); }
+    .ob-nota { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.55;
+               max-width: 860px; }
+    .ob-h3 { font-size: var(--fs-sm); margin: var(--space-4) 0 var(--space-2);
+             color: var(--text-strong); }
+    .ob-tabla { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+    .ob-tabla th { text-align: left; font-size: var(--fs-xs); color: var(--text-muted);
+                   font-weight: var(--fw-semibold); padding: var(--space-2);
+                   border-bottom: var(--border-w) solid var(--border-default); }
+    .ob-tabla td { padding: var(--space-2); vertical-align: top;
+                   border-top: var(--border-w) solid var(--border-subtle); }
+    .ob-tabla tr.ob-resaltada td { background: var(--cmf-teal-50); }
+    td.ob-fecha { white-space: nowrap; font-variant-numeric: tabular-nums;
+                  font-weight: var(--fw-semibold); color: var(--text-strong); width: 110px; }
+    td.ob-norma { width: 170px; }
+    td.ob-norma .ob-pdf { font-size: var(--fs-xs); margin-left: 4px; }
+    .ob-listado { display: block; border: 0; background: none; padding: 0; margin-top: 4px;
+                  color: var(--color-brand); font: inherit; font-size: var(--fs-xs);
+                  font-weight: var(--fw-semibold); cursor: pointer; }
+    .ob-listado:hover { text-decoration: underline; }
+    td.ob-texto { color: var(--text-body); line-height: 1.5; }
+    td.ob-sujeto { width: 190px; color: var(--text-muted); font-size: var(--fs-xs); }
+    .ob-marca { display: block; margin-top: 4px; font-size: var(--fs-xs);
+                color: var(--color-accent-deep); }
+    .ob-marca.es-manual { color: var(--color-brand); }
+    .ob-vencidas { margin-top: var(--space-5); }
+    .ob-vencidas summary { cursor: pointer; font-weight: var(--fw-semibold);
+                           font-size: var(--fs-sm); }
+    .ob-vencidas .ob-tabla { opacity: .85; }
+    .d-obligaciones { margin: 0; padding-left: var(--space-4); font-size: var(--fs-sm); }
+    .d-obligaciones li { margin-bottom: 4px; }
+    .tab-badge.es-ob { background: var(--cmf-teal); color: var(--cmf-white); }
 
     /* El mazo: meses sin actividad, uno sobre otro. */
     .ag-mazo { flex: 0 0 108px; scroll-snap-align: center; position: relative;
@@ -4182,6 +4527,18 @@ _TEMPLATE = """<!DOCTYPE html>
       /* Revisión manual: la lista es un flex con fecha y norma en anchos fijos
          (92px + 152px) que dejan al tema sin espacio. Se apila. */
       .rv-lista li { display: block; }
+      /* Bajo 640px las tablas son tarjetas: cada <td> tiene clase. */
+      .ob-tabla thead { display: none; }
+      .ob-tabla tr { display: grid; grid-template-columns: auto 1fr;
+                     grid-template-areas: "fecha norma" "texto texto" "sujeto sujeto";
+                     gap: 4px var(--space-3); padding: var(--space-3) 0;
+                     border-top: var(--border-w) solid var(--border-subtle); }
+      .ob-tabla td { display: block; border: 0; padding: 0; width: auto; }
+      td.ob-fecha { grid-area: fecha; }
+      td.ob-norma { grid-area: norma; }
+      td.ob-texto { grid-area: texto; }
+      td.ob-sujeto { grid-area: sujeto; }
+      td.ob-sujeto::before { content: "Quién: "; font-weight: var(--fw-semibold); }
       .rv-fecha, .rv-doc { flex: none; }
       .rv-fecha { font-size: var(--fs-xs); color: var(--text-muted); }
       .rv-doc { display: block; margin: 2px 0; }
@@ -4215,6 +4572,7 @@ _TEMPLATE = """<!DOCTYPE html>
     <nav id="tabs">
       <button class="tab activo" data-tab="cuadro" onclick="setTab(this)">Agenda de tareas</button>
       <button class="tab" data-tab="relevantes" onclick="setTab(this)">Cambios relevantes</button>
+      <button class="tab" data-tab="obligaciones" onclick="setTab(this)">Otras obligaciones __OBLIGACIONES_BADGE__</button>
       <button class="tab" data-tab="revision" onclick="setTab(this)">Revisión manual __REVISION_BADGE__</button>
       <button class="tab" data-tab="listado" onclick="setTab(this)">Listado completo</button>
     </nav>
@@ -4226,6 +4584,10 @@ _TEMPLATE = """<!DOCTYPE html>
 
   <div class="tab-panel" data-panel="relevantes" style="display:none">
     __RELEVANTES__
+  </div>
+
+  <div class="tab-panel" data-panel="obligaciones" style="display:none">
+    __OBLIGACIONES__
   </div>
 
   <div class="tab-panel" data-panel="revision" style="display:none">
@@ -4433,6 +4795,14 @@ _TEMPLATE = """<!DOCTYPE html>
     const ctrlDer = raiz.querySelectorAll('.ag-ctrl-der');
     const cajaFiltro = document.getElementById('ag-filtro');
     let filtro = null;
+    /* Las tarjetas «Obligación» se pueden esconder del riel sin tocar el
+       filtro por cuerpo: el conteo por mes sigue a los dos. */
+    const toggleOb = document.getElementById('ag-mostrar-ob');
+    let ocultarOb = false;
+    if (toggleOb) toggleOb.addEventListener('change', function () {
+      ocultarOb = !toggleOb.checked;
+      aplicarFiltro();
+    });
 
     const esc = s => String(s ?? '').replace(/[&<>"]/g,
       c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4486,7 +4856,8 @@ _TEMPLATE = """<!DOCTYPE html>
       riel.querySelectorAll('.ag-mes').forEach(function (mes) {
         let n = 0;
         mes.querySelectorAll('.ag-tarea').forEach(function (t) {
-          const calza = !filtro || (t.dataset.cuerpos || '').split('|').includes(filtro);
+          const calza = (!filtro || (t.dataset.cuerpos || '').split('|').includes(filtro))
+            && !(ocultarOb && t.classList.contains('es-obligacion'));
           t.hidden = !calza;
           if (calza) n++;
         });
@@ -4647,8 +5018,30 @@ _TEMPLATE = """<!DOCTYPE html>
 
       const tl = ev.target.closest('[data-timeline]');
       if (tl) return irATimeline(tl.dataset.timeline);
+      const ob = ev.target.closest('button[data-ob]');
+      if (ob) return irAObligacion(ob.dataset.ob);
       const fila = ev.target.closest('[data-fila]');
       if (fila) return irAFila(fila.dataset.fila);
+    });
+
+    /* De la tarjeta «Obligación» del Calendario a su fila en la pestaña. */
+    function irAObligacion(id) {
+      const btn = document.querySelector('#tabs .tab[data-tab="obligaciones"]');
+      if (btn) setTab(btn);
+      const fila = document.querySelector(
+        '#otras-obligaciones tr[data-ob="' + CSS.escape(id) + '"]');
+      if (!fila) return;
+      const plegado = fila.closest('details');
+      if (plegado) plegado.open = true;
+      fila.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      document.querySelectorAll('#otras-obligaciones tr.ob-resaltada')
+        .forEach(f => f.classList.remove('ob-resaltada'));
+      fila.classList.add('ob-resaltada');
+    }
+    const panelOb = document.getElementById('otras-obligaciones');
+    if (panelOb) panelOb.addEventListener('click', function (ev) {
+      const f = ev.target.closest('[data-fila]');
+      if (f) irAFila(f.dataset.fila);
     });
 
     /* Los saltos no duplican el detalle: llevan a donde ya está. */

@@ -460,6 +460,9 @@ def ensamblar_entrada(raw: dict, parsed: dict) -> dict:
     entrada["ran_referencias"] = parsed.get("ran_referencias") or []
     entrada["msi_referencias"] = parsed.get("msi_referencias") or []
     entrada["archivos_afectados"] = parsed.get("archivos_afectados") or []
+    # Hitos de cumplimiento con fecha que no son la vigencia (ver
+    # `parser._parse_obligaciones`). Campo aditivo: ausente = vacío.
+    entrada["obligaciones"] = parsed.get("obligaciones") or []
     entrada["tema"] = parsed.get("tema") or ""
     entrada["resumen_acciones"] = parsed.get("resumen_acciones") or []
     # Normas de otra serie (ex-SBIF, UAF) que el documento modifica o deroga.

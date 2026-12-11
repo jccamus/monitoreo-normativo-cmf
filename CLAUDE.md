@@ -65,8 +65,8 @@ anterior al 30-07-2026, cuando la aplicación vivía en un subdirectorio.
   mismas skills para otros asistentes y están en `.gitignore`.
 
 **Compromiso con la Malla:** no cambiar nombres ni valores de `fecha_fuente`,
-`fecha_listado`, `documento`, `otras_series`, `correcciones` ni
-`ran_referencias` sin avisar antes por `recados/`.
+`fecha_listado`, `documento`, `otras_series`, `correcciones`,
+`ran_referencias` ni `obligaciones` sin avisar antes por `recados/`.
 
 ## Comandos (desde la raíz)
 
@@ -130,7 +130,8 @@ pide el texto a la persona usuaria.
 4. **`parser.parse_pdf`**: texto con pdfplumber (respaldo PyMuPDF) y regex de
    dominio para `ncg`, `resolucion`, `sesion`, `documento`, `modifica[]`,
    `ran_referencias`, `msi_referencias`, `archivos_afectados`, `vigencia`,
-   `tema`, `resumen_acciones`, `otras_series` y `fecha_documento`.
+   `obligaciones`, `tema`, `resumen_acciones`, `otras_series` y
+   `fecha_documento`.
    - **Toda frase de varias palabras pasa por `_frase()`**, porque los PDF cortan
      línea y un espacio literal no cruza el salto. `_frase_flex()` además tolera
      la falta de tildes. Vale para cualquier comparación de texto, no sólo
@@ -151,7 +152,7 @@ pide el texto a la persona usuaria.
    `docs/index.html`. Es más de la mitad del código porque el HTML/CSS/JS va en
    línea (`_TEMPLATE` y funciones `_render_*`); no hay paso de build.
 
-### Las cuatro pestañas del dashboard
+### Las cinco pestañas del dashboard
 
 - **Agenda de tareas.** Un riel de ±`MESES_AGENDA` meses alrededor de hoy
   (`_calendario_agenda`). La unidad es el **hito**, una fecha en que algo entra a
@@ -173,6 +174,11 @@ pide el texto a la persona usuaria.
     orden de `_render_tabla`: si cambias uno, cambia el otro.
   - El buscador (`_indice_busqueda`) mira **todo el corpus**, no la ventana; si
     no, «no hay cambios para este archivo» sería falso casi siempre.
+  - Los plazos de cumplimiento entran al riel como tarjetas «Obligación»
+    (`_fuente_vigencia: "obligacion"`, borde punteado), con salto a su fila
+    en «Otras obligaciones» y un interruptor para ocultarlas.
+- **Otras obligaciones.** `_render_obligaciones`: los plazos por venir y los
+  vencidos de los últimos `ANIOS_PENDIENTES` años (ver «Obligaciones»).
 - **Cambios relevantes.** `_agrupar_por_cuerpo`, últimos 5 años.
 - **Revisión manual.** Los pendientes de `_motivo_pendiente` y el procedimiento
   para anotarlos (`_render_como_anotar`, que **sólo se rinde si hay
@@ -301,6 +307,30 @@ mes siguiente…», «del presente año») llevan además `calculo`.
 - `primero` es el único ordinal que la CMF escribe; no agregues otros por
   simetría.
 
+## Obligaciones: plazos que no son vigencia
+
+`obligaciones` (`parser._parse_obligaciones`) son los plazos de cumplimiento
+con **fecha explícita** que fija el documento: «deberán presentar, a más tardar
+el 31 de enero de 2027…» (NCG 579/2026). Es la otra cara de la regla de la
+vigencia: lo que `_VERBO_VIGENCIA` deja fuera de la vigencia por ser trámite
+viene acá. **Ninguno de los dos campos alimenta al otro**; si un cambio hace
+que una fecha pase de uno a otro, es un bug.
+
+- Se buscan en todo el texto, también dentro de citas (el texto que inserta
+  una modificación es la obligación nueva). Fuera: fechas que ya son vigencia,
+  fechas anteriores al documento, plazos recurrentes y plazos desde un hecho.
+- Un plazo relativo cuenta sólo si se ancla a algo que el PDF fecha (NCG 565:
+  «30 días a contar del 1 de octubre»; NCG 573: «un año desde la entrada en
+  vigencia»), y lleva `calculo`.
+- **Reemplazo** (`dashboard._marcar_obligaciones`, al renderizar): si B
+  modifica o deroga a A y el plazo dice lo mismo salvo la fecha
+  (`_SIMILITUD_REEMPLAZO`), se muestra sólo el de B; el de A queda tachado en
+  el detalle. Caso canónico: NCG 563 sobre la 549.
+- No cuentan como pendientes. Se corrigen con la columna `obligaciones` de
+  `revisiones.csv` (`descartar` o `fecha=texto;…`), que no toca la vigencia.
+
+Al 11-12-2026: plazos en 17 documentos desde julio de 2024.
+
 ## Pendientes y revisión manual
 
 **Hay una sola definición de «pendiente»: `dashboard._motivo_pendiente`.** La
@@ -370,6 +400,9 @@ orden de `revisiones.COLUMNAS` no es cosmético (ver su comentario).
 - `sin_fecha: si`: el documento no declara vigencia y tampoco corresponde
   suponer que rige desde la publicación.
 - `archivos`: `RDC40=2026-01-01;RDC02=2025-11-01`.
+- `obligaciones`: `descartar` o `2027-01-31=texto;2027-03-31`; reemplaza
+  todos los plazos de cumplimiento del documento. Una fila con sólo esta
+  columna no saca al documento de los pendientes.
 
 Las anotaciones viven **fuera de `data/daily/` a propósito**: `reparse.py` y
 `guardar_diferencial` pisan la entrada entera. Se aplican **al renderizar**

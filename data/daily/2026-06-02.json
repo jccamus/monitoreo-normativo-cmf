@@ -57,7 +57,15 @@
       },
       "fecha_listado": "2026-06-01",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2026-08-01",
+          "precision": "dia",
+          "texto": "Los emisores que opten por acogerse a esta excepción deberán informarlo a esta Comisión a más tardar el 1° de agosto de 2026, incluyendo el número de 1 Definición de la Ley 19.828 considerando adulto mayor a toda persona que haya cumplido 60 años",
+          "sujeto": "Los emisores"
+        }
+      ]
     }
   ]
 }

@@ -1115,7 +1115,15 @@
       },
       "fecha_listado": "2026-04-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2027-04-01",
+          "precision": "dia",
+          "texto": "Los corredores de bolsa de productos que a dicha fecha se encuentren inscritos en el Registro de Corredores de Bolsa de Productos deberán remitir por “CMF Supervisa” los antecedentes indicados en los numerales 3.ix y 4.v de la sección II de la NCG N°182, a más tardar el 1 de abril de 2027.”…",
+          "sujeto": "Los corredores de bolsa de productos"
+        }
+      ]
     },
     {
       "clave": "2026_0563",
@@ -1173,7 +1181,15 @@
       },
       "fecha_listado": "2026-04-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2027-04-01",
+          "precision": "dia",
+          "texto": "Los intermediarios de valores que a dicha fecha se encuentren inscritos en el Registro de Corredores de Bolsa y Agentes de Valores deberán remitir por “CMF Supervisa” los antecedentes indicados en los numerales 3.vi y 4.v de la sección II de la NCG N°16, a más tardar el 1 de abril de 2027",
+          "sujeto": "Los intermediarios de valores"
+        }
+      ]
     },
     {
       "clave": "2026_0562",
@@ -1280,7 +1296,15 @@
       },
       "fecha_listado": "2026-04-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2027-02-01",
+          "precision": "dia",
+          "texto": "Previo al 1 de febrero de 2027, cada intermediario deberá comunicar a este Servicio, mediante una presentación por CMF Supervisa, la metodología que utilizará para el cálculo del patrimonio por riesgo de tasas de interés detallado en la sección I.C.2.1, indicando su…",
+          "sujeto": "cada intermediario"
+        }
+      ]
     },
     {
       "clave": "2026_2370",
@@ -1379,7 +1403,8 @@
       },
       "fecha_listado": "2026-04-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2026_0561",
@@ -1471,7 +1496,8 @@
       },
       "fecha_listado": "2026-04-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0553",
@@ -1554,7 +1580,8 @@
       },
       "fecha_listado": "2025-11-10",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0550",
@@ -1611,7 +1638,15 @@
       },
       "fecha_listado": "2025-10-24",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2027-02-01",
+          "precision": "dia",
+          "texto": "Los corredores de bolsa de productos que en dicha fecha se encuentren inscritos en el Registro de Corredores de Bolsa de Productos deberán remitir por “CMF Supervisa” los antecedentes indicados en los numerales 3.ix y 4.v de la sección II de la NCG N°182, a más tardar el 1 de febrero de 2027",
+          "sujeto": "Los corredores de bolsa de productos"
+        }
+      ]
     },
     {
       "clave": "2025_0549",
@@ -1670,7 +1705,15 @@
       },
       "fecha_listado": "2025-10-24",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2027-02-01",
+          "precision": "dia",
+          "texto": "Los intermediarios de valores que a dicha fecha se encuentren inscritos en el Registro de Corredores de Bolsa y Agentes de Valores deberán remitir por “CMF Supervisa” los antecedentes indicados en los numerales 3.vi y 4.v de la sección II de la NCG N°16, a más tardar el 1 de febrero de 2027",
+          "sujeto": "Los intermediarios de valores"
+        }
+      ]
     },
     {
       "clave": "2025_0548",
@@ -1723,7 +1766,8 @@
       },
       "fecha_listado": "2025-09-02",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0545",
@@ -1780,7 +1824,8 @@
       },
       "fecha_listado": "2025-08-19",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0542",
@@ -1846,7 +1891,8 @@
       },
       "fecha_listado": "2025-07-29",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2025_0531",
@@ -1903,7 +1949,8 @@
       },
       "fecha_listado": "2025-01-20",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0525",
@@ -1963,7 +2010,8 @@
       },
       "fecha_listado": "2024-12-03",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0524",
@@ -2048,7 +2096,15 @@
       },
       "fecha_listado": "2024-12-02",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2025-02-03",
+          "precision": "dia",
+          "texto": "lo dispuesto en el artículo segundo de las disposiciones transitorias de la Ley, los prestadores de los servicios de plataforma de financiamiento colectivo, siste- mas alternativos de transacción, asesoría crediticia, custodia de instrumentos financieros, enrutamiento de órdenes e intermediación de…",
+          "sujeto": null
+        }
+      ]
     },
     {
       "clave": "2024_2360",
@@ -2107,7 +2163,8 @@
       },
       "fecha_listado": "2024-11-06",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": []
     },
     {
       "clave": "2024_0520",
@@ -2184,7 +2241,20 @@
       },
       "fecha_listado": "2024-11-06",
       "fecha_fuente": "pdf",
-      "otras_series": []
+      "otras_series": [],
+      "obligaciones": [
+        {
+          "fecha": "2025-12-01",
+          "precision": "dia",
+          "calculo": {
+            "fecha_base": "2025-06-01",
+            "expresion": "6 meses desde el 2025-06-01",
+            "texto": "plazo de 6 meses, a contar del 01 de junio de 2025"
+          },
+          "texto": "Disposición transitoria Las compañías dispondrán de un plazo de 6 meses, a contar del 01 de junio de 2025, para cumplir con las disposiciones establecidas en ésta",
+          "sujeto": null
+        }
+      ]
     },
     {
       "clave": "2024_0513",

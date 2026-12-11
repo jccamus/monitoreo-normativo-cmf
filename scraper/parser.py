@@ -1056,6 +1056,11 @@ def _parse_text(text: str, url: str) -> dict[str, Any]:
     # lo nombra, así que necesita los plazos ya resueltos.
     result["archivos_afectados"] = _parse_archivos(text, result["vigencia"])
 
+    # ── Obligaciones con fecha ──────────────────────────────────────────────
+    # Después de la vigencia por la misma razón: se descartan las fechas que ya
+    # son vigencia, y la NCG 573 cuenta su plazo desde la entrada en vigor.
+    result["obligaciones"] = _parse_obligaciones(text, result["vigencia"], fecha_base)
+
     # Un cambio de archivo sin fecha crea una obligación de reporte sin plazo
     # conocido: se adjuntan las fechas del cuerpo como pistas para la revisión
     # manual que el dashboard va a pedir.
@@ -1790,6 +1795,166 @@ def _parse_vigencia_global(texto_vigencia: str | None, fecha_base: str | None = 
 
     return resultado
 
+
+
+# ── Obligaciones con fecha ──────────────────────────────────────────────────
+#
+# Hitos de cumplimiento que no son la vigencia: "deberán presentar, a más
+# tardar el 31 de enero de 2027, todos los antecedentes…" (NCG 579/2026). La
+# vigencia los excluye a propósito —`_VERBO_VIGENCIA`, `_MAX_TRAMOS_PROSA`, el
+# caso NCG 524—, porque un plazo de trámite no es una entrada en vigor. Hasta
+# diciembre de 2026 eso los dejaba sin ninguna vista: la NCG 579 fija tres hitos
+# de inscripción y el primero vencía en siete semanas sin aparecer en el sitio.
+#
+# Se buscan en **todo el texto** y no en la sección de vigencia: viven en
+# transitorias, en el cuerpo y en el texto que se inserta en otra norma (NCG
+# 563 sobre la 549). No hay riesgo de contaminar la vigencia, que es lo que
+# obligó a acotar la ventana allá: este campo no la alimenta.
+#
+# Sólo fechas **explícitas**. "a más tardar el quinto día hábil siguiente a cada
+# elección" (NCG 555) no es fechable, y "30 de enero y 31 de julio de cada año"
+# (NCG 539) es un ciclo, no un hito. Las dos quedan fuera.
+#
+# No se descartan las que caen dentro de una cita: `_en_cita_local` marcaba los
+# tres hitos de la NCG 579 —una comilla de cierre cualquiera más abajo basta—, y
+# el texto citado que inserta una modificación (NCG 554, 563, 564) es justamente
+# la obligación nueva. Lo citado como antecedente lo saca el filtro de fecha:
+# la NCG 524 transcribe plazos de la 494 que vencieron antes de su emisión.
+_OBLIGACION_FECHA = re.compile(
+    r"(?:" + _frase_flex("a más tardar") + r"|" + _frase_flex("plazo hasta")
+    + r"|" + _frase_flex("plazo máximo hasta") + r"|\bantes\s+del?|\bprevio\s+al?)"
+    r"(?:\s+(?:el|al|del))?(?:\s+d[ií]a)?\s+" + _FECHA_ALT,
+    re.IGNORECASE,
+)
+# Plazo contado desde algo que el propio documento fecha:
+#   "un plazo de 30 días a contar del 1 de octubre de 2026" (NCG 565/2026)
+#   "a más tardar dentro del plazo de un año contado desde la entrada en
+#    vigencia" (NCG 573/2026), anclado a `vigencia.inicio` si es una fecha.
+# Sin días hábiles, por el mismo motivo que en la vigencia: no hay calendario de
+# feriados.
+_OBLIGACION_RELATIVA = re.compile(
+    r"plazo\s+(?:m[aá]ximo\s+)?de\s+(" + _CANTIDAD_ALT + r")\s+(d[íi]as?|meses|mes|años?)"
+    r"(\s*,?\s*h[áa]biles?)?\s*,?\s*(?:contad[oa]s?\s+)?(?:a\s+contar|desde|a\s+partir)\s+"
+    r"(?:del?\s+(?:d[ií]a\s+)?" + _FECHA_ALT + r"|(?:de\s+)?la\s+entrada\s+en\s+vigencia)",
+    re.IGNORECASE,
+)
+# Quién queda obligado: lo que precede al primer verbo modal de la oración,
+# si empieza con un artículo. Sin `[^,]`: la NCG 571 intercala una coma entre
+# el sujeto y el verbo ("Los corredores… que lleva esta Comisión, deberán").
+_MODAL_OBLIGACION = re.compile(
+    r"\b(?:(?:no\s+)?deber[áa]n?|tendr[áa]n?|contar[áa]n?|dispondr[áa]n?)\b", re.IGNORECASE)
+_ARTICULO_SUJETO = re.compile(
+    r"^((?:las?|los|el|cada|todos?\s+los|todas?\s+las)\s.+)$",
+    re.IGNORECASE | re.DOTALL)
+_MAX_TEXTO_OBLIGACION = 300
+
+
+def _oracion_en(text: str, ini: int, fin: int) -> str:
+    """La oración que contiene `text[ini:fin]`, cortada en punto, dos puntos,
+    viñeta o párrafo, y normalizada para mostrar."""
+    previo = text[max(0, ini - 500):ini]
+    cortes = [previo.rfind(c) for c in (". ", ".\n", ":\n", ": ", "\n\n", ";")]
+    desde = max(0, ini - 500) + max(cortes) + 1 if max(cortes) >= 0 else max(0, ini - 500)
+    resto = _FIN_ORACION.search(text, fin)
+    hasta = resto.end() if resto and resto.end() - fin < 400 else min(len(text), fin + 300)
+    oracion = _normaliza_frase(text[desde:hasta], maxlen=_MAX_TEXTO_OBLIGACION)
+    return _RUIDO_INICIAL.sub("", oracion, count=1)
+
+
+# Lo que antecede a la oración en el renglón: número de página, nota al pie o
+# el título de la sección ("96 DISPOSICIONES TRANSITORIAS Los corredores…").
+_RUIDO_INICIAL = re.compile(r"^(?:\d{1,3}\s+)?(?:[A-ZÁÉÍÓÚÑ]{2,}\s+)*(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]|[a-z]\)\s)")
+
+
+def _sujeto_de(oracion: str) -> str | None:
+    """El sujeto obligado, sin la subordinada que lo acota: "Los
+    intermediarios de valores que a dicha fecha se encuentren inscritos en…"
+    se muestra como "Los intermediarios de valores"."""
+    m = _MODAL_OBLIGACION.search(oracion)
+    if not m:
+        return None
+    previo = oracion[:m.start()].strip().rstrip(",")
+    # Si la oración abre con un complemento ("Previo al 1 de febrero de 2027,
+    # cada intermediario deberá…", "Sin perjuicio de lo anterior, las EAE
+    # contarán…"), el sujeto es la última cláusula antes del verbo.
+    a = _ARTICULO_SUJETO.match(previo) or _ARTICULO_SUJETO.match(
+        previo.rsplit(",", 1)[-1].strip())
+    if not a:
+        return None
+    sujeto = re.split(r",|\s+(?:que|a\s+que|a\s+los\s+que|a\s+las\s+que|a\s+la\s+que)\s+", a.group(1))[0]
+    return _normaliza_frase(sujeto, maxlen=120) or None
+
+
+def _parse_obligaciones(text: str, vigencia: dict | None, fecha_base: str | None) -> list[dict]:
+    """Hitos de cumplimiento con fecha explícita, distintos de la vigencia.
+
+    Fuera: las fechas que ya son vigencia (inicio o tramo: ya están en la
+    Agenda) y las anteriores al documento, que son antecedentes citados. Una
+    fecha por documento: la NCG 515 repite el 30 de mayo de 2025 en dos
+    oraciones seguidas, y en el calendario son una sola tarea.
+    """
+    vigencia = vigencia or {}
+    de_vigencia = {vigencia.get("inicio")} | {
+        p.get("inicio") for p in vigencia.get("plazos") or []
+    }
+    inicio_vig = vigencia.get("inicio")
+    try:
+        ancla_vig = date.fromisoformat(inicio_vig) if inicio_vig else None
+    except ValueError:
+        ancla_vig = None
+
+    halladas: list[tuple[int, dict]] = []
+
+    for m in _OBLIGACION_FECHA.finditer(text):
+        iso, precision = _resolver_fecha(m.group(1))
+        if iso:
+            halladas.append((m.start(), {"fecha": iso, "precision": precision,
+                                         "_ini": m.start(), "_fin": m.end()}))
+
+    for m in _OBLIGACION_RELATIVA.finditer(text):
+        if m.group(3):          # días hábiles
+            continue
+        cantidad = _cantidad(m.group(1))
+        if not cantidad:
+            continue
+        if m.group(4):
+            base_iso, prec = _resolver_fecha(m.group(4))
+            if not base_iso or prec != "dia":
+                continue
+            base, desde = date.fromisoformat(base_iso), f"el {base_iso}"
+        elif ancla_vig:
+            base, desde = ancla_vig, "la entrada en vigencia"
+        else:
+            continue
+        unidad = m.group(2).lower()
+        if unidad.startswith("d"):
+            destino, expresion = base + timedelta(days=cantidad), f"{cantidad} días"
+        elif unidad.startswith("me"):
+            destino, expresion = _suma_meses(base, cantidad), f"{cantidad} mes" + ("es" if cantidad > 1 else "")
+        else:
+            destino, expresion = _suma_meses(base, cantidad * 12), f"{cantidad} año" + ("s" if cantidad > 1 else "")
+        halladas.append((m.start(), {
+            "fecha": destino.isoformat(), "precision": "dia",
+            "calculo": {"fecha_base": base.isoformat(),
+                        "expresion": f"{expresion} desde {desde}",
+                        "texto": _normaliza_frase(m.group(0), maxlen=200)},
+            "_ini": m.start(), "_fin": m.end(),
+        }))
+
+    salida: list[dict] = []
+    vistas: set[str] = set()
+    for _, ob in sorted(halladas, key=lambda h: h[0]):
+        ini, fin = ob.pop("_ini"), ob.pop("_fin")
+        if ob["fecha"] in vistas or ob["fecha"] in de_vigencia:
+            continue
+        if fecha_base and ob["fecha"] < fecha_base:
+            continue
+        vistas.add(ob["fecha"])
+        oracion = _oracion_en(text, ini, fin)
+        ob["texto"] = oracion
+        ob["sujeto"] = _sujeto_de(oracion)
+        salida.append(ob)
+    return sorted(salida, key=lambda o: o["fecha"])
 
 
 def _parse_ran(text: str) -> list[str]:
