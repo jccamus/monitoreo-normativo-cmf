@@ -248,6 +248,40 @@ _RAN_CAP = re.compile(
     + _frase("Recopilación Actualizada de Normas") + r"|RAN\b)",
     re.IGNORECASE,
 )
+# Una circular que toca muchos capítulos no los nombra en prosa sino en una
+# tabla «Capítulo RAN Bancos | Hojas de Reemplazo», y ahí el número va solo,
+# sin la palabra «Capítulo» delante: la Circular 2381/2026 modifica 25
+# capítulos y quedó con `ran_referencias: []`. Las filas se leen desde el
+# encabezado hasta la primera línea que no sea fila, y la forma de la fila
+# cambia según el extractor: pdfplumber deja «1-18 1 y 2» en un renglón y
+# PyMuPDF parte cada celda en el suyo, con el encabezado en dos líneas. Por eso
+# se saltan las líneas en blanco, «Hojas de Reemplazo» y las que son sólo hojas
+# («1 y 2», «7»), que de paso cubren el número de página que el salto de hoja
+# intercala en medio de la tabla («12-20 24\n2\n20-10 9»).
+#
+# La fila exige `d-d`: los capítulos de la RAN son dígito-guion-dígito, y el
+# Compendio de Normas Contables usa letra-dígito (B-6), que no es RAN.
+_RAN_TABLA_ENCABEZADO = re.compile(
+    r"^[ \t]*Cap[íi]tulo[ \t]+RAN\b[^\n]*$", re.IGNORECASE | re.MULTILINE,
+)
+_RAN_TABLA_FILA = re.compile(r"^(\d{1,2}-\d{1,2})\b")
+_RAN_TABLA_RELLENO = re.compile(
+    r"^(?:|Hojas?[ \t]+de[ \t]+Reemplazo|\d{1,3}(?:[ \t]*(?:y|,)[ \t]*\d{1,3})*)$",
+    re.IGNORECASE,
+)
+# Los ajustes sueltos de la misma circular van en viñeta y sin «de la RAN»:
+# «• Capítulo 8-37: En el Anexo N°1 se reemplazan…». El patrón exige el
+# inicio de línea o la viñeta y los dos puntos —la forma de un encabezado de
+# modificación—, y `_parse_ran` sólo lo aplica si el documento nombra la RAN.
+# Sin los dos puntos calzaría «el Capítulo 2-8 de esta Recopilación» en el
+# texto de las hojas de reemplazo anexas, que cita capítulos sin modificarlos.
+_RAN_VINETA = re.compile(
+    r"(?:^|•)[ \t]*\n?[ \t]*Cap[íi]tulo[ \t]+(\d{1,2}-\d{1,2})[ \t]*:",
+    re.IGNORECASE | re.MULTILINE,
+)
+_RAN_CONTEXTO = re.compile(
+    _frase("Recopilación Actualizada de Normas") + r"|\bRAN\b", re.IGNORECASE,
+)
 # La CMF alterna entre "Manual de Sistemas de Información" y "Manual del
 # Sistema de Información" para el mismo manual, a veces dentro del mismo
 # documento. Reconocer sólo la primera forma dejaba fuera todos los oficios
@@ -1754,8 +1788,24 @@ def _parse_vigencia_global(texto_vigencia: str | None, fecha_base: str | None = 
 
 
 def _parse_ran(text: str) -> list[str]:
-    """Extrae identificadores de capítulos RAN mencionados."""
-    return sorted(set(_RAN_CAP.findall(text)))
+    """Extrae identificadores de capítulos RAN mencionados.
+
+    Tres formas: la mención en prosa (`_RAN_CAP`), las filas de una tabla
+    «Capítulo RAN» y los ajustes en viñeta; ver los comentarios de los
+    patrones.
+    """
+    caps = set(_RAN_CAP.findall(text))
+    for m in _RAN_TABLA_ENCABEZADO.finditer(text):
+        for linea in text[m.end():].splitlines()[1:]:
+            linea = linea.strip()
+            fila = _RAN_TABLA_FILA.match(linea)
+            if fila:
+                caps.add(fila.group(1))
+            elif not _RAN_TABLA_RELLENO.match(linea):
+                break
+    if _RAN_CONTEXTO.search(text):
+        caps.update(_RAN_VINETA.findall(text))
+    return sorted(caps)
 
 
 def _parse_msi(text: str) -> list[dict]:
