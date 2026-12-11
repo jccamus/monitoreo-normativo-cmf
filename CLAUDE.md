@@ -86,6 +86,11 @@ desde 2024; `--degradadas` suma las `parsed: False`; `--sin-vigencia` las que
 quedaron en `"ver texto"` o `"no especificado"`; `--recalcular` todas las del
 rango; `--desde`/`--hasta` mueven el rango y `--todas` lo elimina.
 
+**En Windows, si `python` no se reconoce** (lo intercepta el alias de la
+Microsoft Store), usa `py -X utf8` en su lugar; el `-X utf8` evita errores con
+las tildes en la consola. Al darle comandos a la persona usuaria en este equipo,
+usa `py`.
+
 Python ≥3.10 (CI usa 3.11). **No hay tests.** Para validar un cambio del
 parser, compáralo con la versión anterior sobre PDF reales: `git show
 HEAD:scraper/parser.py` a un archivo temporal, cárgalo con `importlib` y compara

@@ -17,6 +17,9 @@ La planilla lleva dos clases de columnas:
     git commit -m "anota la vigencia de …"
     git push                               # 5. publicar (si lo rechaza: git pull y de nuevo git push)
 
+En Windows, si `python` no se reconoce (lo intercepta el alias de la Microsoft
+Store), usa `py -X utf8` en su lugar: `py -X utf8 scraper/revisar.py`.
+
 **Antes de refrescar, `git pull`.** El workflow captura documentos dos veces al
 día y los sube a `main`; esta herramienta lee `data/daily/` del disco. Con la
 copia local atrasada, la planilla sale sin los pendientes nuevos y nada lo
