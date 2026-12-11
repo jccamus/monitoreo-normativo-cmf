@@ -276,9 +276,11 @@ eso queda fuera de la ventana de 5 años del dashboard. Si aparece un
   fuera de citas. **El presente («entra en vigor») está fuera a propósito**: un
   documento que cita la vigencia de otra norma la transcribe en presente (NCG
   568/2026).
-- **Encabezados**: `_VIGENCIA_HEADING` y `_TRANSITORIAS_HEADING` exigen que la
-  línea sea sólo el título. Transitorias es respaldo: si están las dos, manda
-  vigencia.
+- **Encabezados**, en este orden de preferencia: `_VIGENCIA_HEADING` (la línea
+  es sólo el título), `_VIGENCIA_EN_LINEA` («Vigencia: La presente…», exige
+  los dos puntos; NCG 579), `_IMPLEMENTACION_HEADING` («Plazo de
+  implementación», el de los formularios de reporte; NCG 558) y
+  `_TRANSITORIAS_HEADING`. Los tres últimos son respaldo del primero.
 - **Una norma puede fijarle la vigencia a otra** (`_vigencias_impuestas`; caso
   canónico NCG 564 sobre la 550). El reverso está en `_clausula_aplicacion`: una
   fecha entre comillas **con sujeto autorreferente** («La presente norma

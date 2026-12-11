@@ -455,6 +455,27 @@ _VIGENCIA_HEADING = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+# El título en la misma línea que el texto: "Vigencia: La presente Norma de
+# Carácter General entrará en vigencia a contar de su publicación." (NCG
+# 579/2026). Se exigen los dos puntos y el comienzo de línea: sin ellos, "la
+# vigencia de la póliza" en medio de un párrafo pasaría por título. La sección
+# empieza después de los dos puntos. Va después del título solo: si un
+# documento trae los dos, manda el que ocupa la línea entera.
+_VIGENCIA_EN_LINEA = re.compile(
+    r"^[ \t]*(?:[IVXLC]+|[A-Za-z]|\d{1,2})?[.\-)]?[ \t]*VIGENCIA[ \t]*:[ \t]*(?=\S)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+# Los formularios de reporte no titulan "Vigencia" sino "Plazo de
+# implementación" ("…deberán reportar este formulario a partir de febrero de
+# 2026", NCG 558/2026). Dice lo mismo —desde cuándo hay que cumplir— y se usa
+# como respaldo de la sección de vigencia, igual que las transitorias.
+_IMPLEMENTACION_HEADING = re.compile(
+    r"^[ \t]*(?:[IVXLC]+|[A-Za-z]|\d{1,2})?[.\-)]?[ \t]*"
+    r"PLAZOS?[ \t]+DE[ \t]+IMPLEMENTACI[ÓO]N[ \t]*:?[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
 # Algunos documentos no titulan "Vigencia" y ponen la fecha bajo "Disposiciones
 # transitorias" (la circular 2373/2026). Se usa **sólo como respaldo**, porque
 # hay documentos con las dos secciones —la NCG 562/2026 tiene "IV. DISPOSICIONES
@@ -1540,7 +1561,12 @@ def _seccion_vigencia(text: str) -> str | None:
     `_parse_vigencia_global` invente una fecha. Ver el comentario en
     `_parse_text`.
     """
-    m = _VIGENCIA_HEADING.search(text) or _TRANSITORIAS_HEADING.search(text)
+    m = (
+        _VIGENCIA_HEADING.search(text)
+        or _VIGENCIA_EN_LINEA.search(text)
+        or _IMPLEMENTACION_HEADING.search(text)
+        or _TRANSITORIAS_HEADING.search(text)
+    )
     if not m:
         return None
     seccion = text[m.end():]

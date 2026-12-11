@@ -1332,8 +1332,9 @@
       "parsed": true,
       "modifica": [],
       "vigencia": {
-        "inicio": "no especificado",
-        "fuente": "ninguna"
+        "inicio": "2026-02-01",
+        "precision": "mes",
+        "fuente": "seccion"
       },
       "ran_referencias": [],
       "msi_referencias": [],

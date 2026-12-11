@@ -26,8 +26,7 @@
       "modifica": [],
       "vigencia": {
         "inicio": "2027-07-01",
-        "precision": "dia",
-        "fuente": "clausula_aplicacion"
+        "fuente": "seccion"
       },
       "ran_referencias": [],
       "msi_referencias": [],
