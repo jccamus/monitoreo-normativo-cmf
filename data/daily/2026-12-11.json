@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T04:02:12.116079+00:00",
+  "new_entries": [
+    {
+      "clave": "2026_2381",
+      "fecha": "2026-12-10",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": 515,
+      "documento": {
+        "tipo": "Circular",
+        "numero": 2381,
+        "fuente": "pdf",
+        "anio": 2026
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "EJECUTA ACUERDO DEL CONSEJO DE LA COMISIÓN PARA EL MERCADO FINANCIERO QUE APRUEBA LA PUBLICACIÓN DE LA CIRCULAR QUE MODIFICA DIVERSOS CAPÍTULOS DE LA RECOPILACIÓN ACTUALIZADA DE NORMAS PARA BANCOS CON EL FIN DE ADECUARLOS A LA INSTITUCIONALIDAD VIGENTE, ELIMINAR DISPOSICIONES TRANSITORIAS REFERIDAS A PLAZOS EXPIRADOS Y EFECTUAR OTROS AJUSTES FORMALES; Y EXCLUYE DICHA MODIFICACIÓN DEL TRÁMITE DE CONSULTA PÚBLICA DEL N°3 DEL ARTÍCULO 20 DEL D.L. N°3.538 DE 1980.",
+      "url_documento": "https://www.cmfchile.cl/normativa/cir_2381_2026.pdf",
+      "parsed": true,
+      "modifica": [],
+      "vigencia": {
+        "inicio": "inmediata",
+        "fuente": "seccion"
+      },
+      "ran_referencias": [],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "tema": "Actualiza institucionalidad, elimina disposiciones referidas a plazos expirados y efectúa otros ajustes meramente formales de los Capítulos de la Recopilación Actualizada de Normas para bancos que indica",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      },
+      "fecha_listado": "2026-12-10"
+    }
+  ]
+}
