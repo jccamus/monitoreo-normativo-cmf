@@ -129,8 +129,11 @@ def _parse_archivos(valor: str) -> dict[str, str]:
 
 # Corrección de los plazos de cumplimiento (`obligaciones`, ver
 # `parser._parse_obligaciones`): `descartar` los quita todos; una lista
-# `2027-01-31=texto;2027-03-31` los reemplaza. Sin texto, se conserva el que
-# el parser leyó para esa fecha, si leyó alguno.
+# `2027-01-31=texto|sujeto;2027-03-31` los reemplaza. Texto y sujeto son
+# opcionales: lo que se deje vacío conserva lo que el parser leyó para esa
+# fecha. `2027-01-31=|Operadores de tarjetas de pago` corrige sólo el sujeto,
+# que es lo que el parser no puede sacar cuando la norma lo nombra por
+# remisión ("las entidades comprendidas en los numerales 4.1 y 4.2").
 _DESCARTAR = {"descartar", "ninguna", "no", "-"}
 
 
@@ -143,10 +146,12 @@ def _parse_obligaciones(valor: str) -> list[dict] | None:
         return []
     salida = []
     for parte in valor.split(";"):
-        fecha, _, texto = parte.partition("=")
+        fecha, _, resto = parte.partition("=")
+        texto, _, sujeto = resto.partition("|")
         iso, precision = _parse_fecha(fecha)
         if iso:
-            salida.append({"fecha": iso, "precision": precision, "texto": texto.strip()})
+            salida.append({"fecha": iso, "precision": precision,
+                           "texto": texto.strip(), "sujeto": sujeto.strip()})
         elif parte.strip():
             logger.warning("Obligación con fecha inválida: %r", parte)
     return salida

@@ -326,6 +326,12 @@ que una fecha pase de uno a otro, es un bug.
   modifica o deroga a A y el plazo dice lo mismo salvo la fecha
   (`_SIMILITUD_REEMPLAZO`), se muestra sólo el de B; el de A queda tachado en
   el detalle. Caso canónico: NCG 563 sobre la 549.
+- **Sujeto** (`_sujeto_de`, `_sujeto_heredado`): lo que precede al verbo
+  modal si abre con artículo; si la oración no lo trae, se hereda de la
+  anterior (o de la frase que abre una lista a), b), c)). Las impersonales
+  («se deberá») quedan sin sujeto a propósito. Una remisión («las entidades
+  de los numerales 4.1 y 4.2») o una lista larga de entidades se corrige a
+  mano.
 - No cuentan como pendientes. Se corrigen con la columna `obligaciones` de
   `revisiones.csv` (`descartar` o `fecha=texto;…`), que no toca la vigencia.
 
@@ -400,8 +406,10 @@ orden de `revisiones.COLUMNAS` no es cosmético (ver su comentario).
 - `sin_fecha: si`: el documento no declara vigencia y tampoco corresponde
   suponer que rige desde la publicación.
 - `archivos`: `RDC40=2026-01-01;RDC02=2025-11-01`.
-- `obligaciones`: `descartar` o `2027-01-31=texto;2027-03-31`; reemplaza
-  todos los plazos de cumplimiento del documento. Una fila con sólo esta
+- `obligaciones`: `descartar` o `2027-01-31=texto|sujeto;2027-03-31`;
+  reemplaza todos los plazos de cumplimiento del documento, y lo que quede
+  vacío conserva lo parseado (`2027-01-31=|Operadores…` corrige sólo el
+  sujeto). Una fila con sólo esta
   columna no saca al documento de los pendientes.
 
 Las anotaciones viven **fuera de `data/daily/` a propósito**: `reparse.py` y

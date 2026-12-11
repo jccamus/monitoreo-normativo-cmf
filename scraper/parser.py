@@ -1849,12 +1849,18 @@ _ARTICULO_SUJETO = re.compile(
 _MAX_TEXTO_OBLIGACION = 300
 
 
+def _inicio_oracion(text: str, pos: int) -> int:
+    """Dónde empieza la oración que contiene `pos`: tras punto, dos puntos,
+    punto y coma o párrafo, mirando hasta 500 caracteres atrás."""
+    previo = text[max(0, pos - 500):pos]
+    cortes = [previo.rfind(c) for c in (". ", ".\n", ":\n", ": ", "\n\n", ";")]
+    return max(0, pos - 500) + max(cortes) + 1 if max(cortes) >= 0 else max(0, pos - 500)
+
+
 def _oracion_en(text: str, ini: int, fin: int) -> str:
     """La oración que contiene `text[ini:fin]`, cortada en punto, dos puntos,
     viñeta o párrafo, y normalizada para mostrar."""
-    previo = text[max(0, ini - 500):ini]
-    cortes = [previo.rfind(c) for c in (". ", ".\n", ":\n", ": ", "\n\n", ";")]
-    desde = max(0, ini - 500) + max(cortes) + 1 if max(cortes) >= 0 else max(0, ini - 500)
+    desde = _inicio_oracion(text, ini)
     resto = _FIN_ORACION.search(text, fin)
     hasta = resto.end() if resto and resto.end() - fin < 400 else min(len(text), fin + 300)
     oracion = _normaliza_frase(text[desde:hasta], maxlen=_MAX_TEXTO_OBLIGACION)
@@ -1863,7 +1869,22 @@ def _oracion_en(text: str, ini: int, fin: int) -> str:
 
 # Lo que antecede a la oración en el renglón: número de página, nota al pie o
 # el título de la sección ("96 DISPOSICIONES TRANSITORIAS Los corredores…").
-_RUIDO_INICIAL = re.compile(r"^(?:\d{1,3}\s+)?(?:[A-ZÁÉÍÓÚÑ]{2,}\s+)*(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]|[a-z]\)\s)")
+# También el título escrito en minúsculas, que el extractor pega a la oración
+# siguiente: "Disposición transitoria Las compañías dispondrán…" (NCG 520).
+_RUIDO_INICIAL = re.compile(
+    r"^(?:\d{1,3}\s+)?(?:[A-ZÁÉÍÓÚÑ]{2,}\s+)*"
+    r"(?:(?:Disposici[óo]n(?:es)?\s+(?:transitorias?|finale?s?)|Vigencia)\s+)?"
+    r"(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ]|[a-z]\)\s)")
+# El sujeto abre con artículo en mayúscula aunque vaya pegado a lo anterior:
+# "…proceso de inscripción Las entidades comprendidas… deberán" (NCG 579,
+# donde el título del numeral queda en la misma oración).
+_ARTICULO_MAYUSCULA = re.compile(r"\b(?:Las|Los|El|La|Cada|Todos\s+los|Todas\s+las)\s")
+# Un ítem de lista ("a) Haber presentado…") no trae sujeto: lo pone la frase
+# que abre la lista.
+_ITEM_LISTA = re.compile(r"^(?:[a-z]|\d{1,2}|[ivx]{1,4})\)\s")
+# Cuántas oraciones hacia atrás se busca el sujeto de un ítem de lista (los
+# ítems anteriores más la frase que la abre).
+_MAX_ORACIONES_ATRAS = 6
 
 
 def _sujeto_de(oracion: str) -> str | None:
@@ -1874,15 +1895,54 @@ def _sujeto_de(oracion: str) -> str | None:
     if not m:
         return None
     previo = oracion[:m.start()].strip().rstrip(",")
+    if re.search(r"\bse$", previo, re.IGNORECASE):
+        return None             # impersonal: "se deberá reportar…"
     # Si la oración abre con un complemento ("Previo al 1 de febrero de 2027,
     # cada intermediario deberá…", "Sin perjuicio de lo anterior, las EAE
     # contarán…"), el sujeto es la última cláusula antes del verbo.
-    a = _ARTICULO_SUJETO.match(previo) or _ARTICULO_SUJETO.match(
-        previo.rsplit(",", 1)[-1].strip())
+    a = _ARTICULO_SUJETO.match(previo)
+    if not a:
+        mayusculas = list(_ARTICULO_MAYUSCULA.finditer(previo))
+        if mayusculas:
+            a = _ARTICULO_SUJETO.match(previo[mayusculas[-1].start():])
+    if not a:
+        a = _ARTICULO_SUJETO.match(previo.rsplit(",", 1)[-1].strip())
     if not a:
         return None
     sujeto = re.split(r",|\s+(?:que|a\s+que|a\s+los\s+que|a\s+las\s+que|a\s+la\s+que)\s+", a.group(1))[0]
     return _normaliza_frase(sujeto, maxlen=120) or None
+
+
+def _sujeto_heredado(text: str, ini: int, oracion: str) -> str | None:
+    """El sujeto de una oración anterior, cuando la del plazo no lo trae.
+
+    Dos casos y sólo esos: el ítem de una lista ("a) Haber presentado, a más
+    tardar el 31 de enero de 2027…", NCG 579, cuyo sujeto está en la frase que
+    abre la lista) y la oración que tiene el verbo pero no el sujeto ("A su
+    vez, tendrán plazo hasta el 30 de abril…", NCG 565, que se refiere a "las
+    EAE" de la oración anterior). Una impersonal ("se deberá reportar") no
+    hereda nada: no tiene sujeto, y "—" es la respuesta correcta.
+    """
+    es_item = bool(_ITEM_LISTA.match(oracion))
+    modal = _MODAL_OBLIGACION.search(oracion)
+    if not es_item:
+        if not modal or re.search(r"\bse\s*$", oracion[:modal.start()], re.IGNORECASE):
+            return None
+    pasos = _MAX_ORACIONES_ATRAS if es_item else 1
+    pos = _inicio_oracion(text, ini)
+    for _ in range(pasos):
+        fin = pos - 1
+        while fin > 0 and text[fin - 1] in " \n.:;":
+            fin -= 1
+        if fin <= 0:
+            return None
+        desde = _inicio_oracion(text, fin)
+        anterior = _RUIDO_INICIAL.sub("", _normaliza_frase(text[desde:fin], maxlen=600), count=1)
+        sujeto = _sujeto_de(anterior)
+        if sujeto:
+            return sujeto
+        pos = desde
+    return None
 
 
 def _parse_obligaciones(text: str, vigencia: dict | None, fecha_base: str | None) -> list[dict]:
@@ -1952,7 +2012,7 @@ def _parse_obligaciones(text: str, vigencia: dict | None, fecha_base: str | None
         vistas.add(ob["fecha"])
         oracion = _oracion_en(text, ini, fin)
         ob["texto"] = oracion
-        ob["sujeto"] = _sujeto_de(oracion)
+        ob["sujeto"] = _sujeto_de(oracion) or _sujeto_heredado(text, ini, oracion)
         salida.append(ob)
     return sorted(salida, key=lambda o: o["fecha"])
 

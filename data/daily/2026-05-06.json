@@ -2251,8 +2251,8 @@
             "expresion": "6 meses desde el 2025-06-01",
             "texto": "plazo de 6 meses, a contar del 01 de junio de 2025"
           },
-          "texto": "Disposición transitoria Las compañías dispondrán de un plazo de 6 meses, a contar del 01 de junio de 2025, para cumplir con las disposiciones establecidas en ésta",
-          "sujeto": null
+          "texto": "Las compañías dispondrán de un plazo de 6 meses, a contar del 01 de junio de 2025, para cumplir con las disposiciones establecidas en ésta",
+          "sujeto": "Las compañías"
         }
       ]
     },

@@ -1702,8 +1702,10 @@ def _render_como_anotar() -> str:
         '<p><b>Plazos de «Otras obligaciones»:</b> si uno está mal leído, la '
         'columna <b>obligaciones</b> de la fila de ese documento (agrégala a mano '
         'con su <code>clave</code> si no está) acepta <code>descartar</code> o '
-        '<code>2027-01-31=texto;2027-03-31</code>, que reemplaza todos los del '
-        'documento. Sin texto, se conserva el que se leyó para esa fecha.</p>'
+        '<code>2027-01-31=texto|quién;2027-03-31</code>, que reemplaza todos los '
+        'del documento. Lo que quede vacío conserva lo leído para esa fecha: '
+        '<code>2027-01-31=|Operadores de tarjetas de pago</code> corrige sólo '
+        'la columna «Quién».</p>'
         '</details>'
     )
 
