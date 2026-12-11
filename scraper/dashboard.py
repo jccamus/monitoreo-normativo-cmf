@@ -1128,13 +1128,19 @@ def _render_obligaciones(entradas: list[dict], hoy: datetime) -> str:
     cabecera = ('<thead><tr><th>Plazo</th><th>Norma</th><th>Qué hay que hacer</th>'
                 '<th>Quién</th></tr></thead>')
     intro = (
-        '<p class="ob-nota">Plazos de cumplimiento con fecha que fijan las normas '
-        'y que <b>no son su entrada en vigor</b>: inscribirse, presentar antecedentes, '
-        'adecuar contratos. También aparecen en el Calendario de la Agenda como '
-        '«Obligación». Si una norma posterior cambió el plazo, se muestra sólo el '
-        'vigente. Quedan fuera los plazos recurrentes («el 30 de enero de cada año») '
-        'y los que corren desde un hecho («10 días desde la elección»), porque no '
-        'tienen una fecha que agendar.</p>'
+        # El primer párrafo dice qué es una obligación en términos de quien la
+        # cumple, no del parser: «plazos de cumplimiento que no son su entrada
+        # en vigor» no se entendía a la primera (revisión del usuario, 11-12).
+        '<p class="ob-nota es-lead"><b>Tareas con plazo que una norma le encarga a '
+        'las entidades fiscalizadas por la CMF</b>: inscribirse en un registro, '
+        'presentar antecedentes, adecuar contratos o políticas, informar algo a la '
+        'Comisión. No son la fecha en que la norma entra en vigor —esa está en el '
+        'Calendario de la Agenda—, sino acciones que alguien tiene que hacer antes '
+        'de una fecha. También aparecen en el Calendario, marcadas «Obligación».</p>'
+        '<p class="ob-nota">Si una norma posterior cambió un plazo, se muestra sólo '
+        'el vigente. No se incluyen los plazos que se repiten («el 30 de enero de '
+        'cada año») ni los que corren desde un hecho («10 días desde la elección»), '
+        'porque no tienen una fecha fija que agendar.</p>'
     )
     cuerpo_venir = (
         f'<table class="ob-tabla">{cabecera}<tbody>{filas(por_venir)}</tbody></table>'
@@ -3976,6 +3982,7 @@ _TEMPLATE = """<!DOCTYPE html>
     #otras-obligaciones header { display: flex; align-items: center; gap: var(--space-3); }
     .ob-nota { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.55;
                max-width: 860px; }
+    .ob-nota.es-lead { color: var(--text-body); font-size: var(--fs-base, 1rem); }
     .ob-h3 { font-size: var(--fs-sm); margin: var(--space-4) 0 var(--space-2);
              color: var(--text-strong); }
     .ob-tabla { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
