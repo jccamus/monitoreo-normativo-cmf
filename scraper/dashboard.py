@@ -941,11 +941,13 @@ def _motivo_pendiente(e: dict, hoy: datetime) -> str | None:
     había nada, y la planilla, que es donde el propio panel mandaba a
     resolverlas, nunca les dio una fila. El contador no podía bajar.
 
-    Dos motivos, los dos acotados a `ANIOS_PENDIENTES`:
+    Tres motivos, todos acotados a `ANIOS_PENDIENTES`:
 
     - `archivo`: modifica un archivo del MSI y no se sabe desde cuándo
       (`_requiere_revision`).
     - `relativo`: la sección de vigencia existe pero quedó en "ver texto".
+    - `sin_seccion`: no se reconoció ninguna sección ni cláusula de vigencia
+      ("no especificado") y no hay otra fecha de la que colgarlo.
 
     Una entrada ya anotada (`_revision`) no está pendiente por ningún motivo.
     Sin fecha de documento no se puede saber si es vieja, así que cuenta.
@@ -960,8 +962,22 @@ def _motivo_pendiente(e: dict, hoy: datetime) -> str | None:
             return None
     if _requiere_revision(e):
         return "archivo"
-    if not e.get("_revision") and (e.get("vigencia") or {}).get("inicio") == "ver texto":
+    if e.get("_revision"):
+        return None
+    inicio = (e.get("vigencia") or {}).get("inicio")
+    if inicio == "ver texto":
         return "relativo"
+    # Sin sección de vigencia reconocida el parser deja el hueco, que es lo
+    # correcto (ver el modo de falla 2 en CLAUDE.md); lo que no es correcto es
+    # que el hueco no se vea. Hasta el 11-12-2026 este motivo no existía y 9
+    # documentos de los últimos dos años no figuraban en ninguna parte: la NCG
+    # 583/2026 posterga el calendario del capítulo 8-41 de la RAN y la NCG
+    # 579/2026 fija hitos de inscripción al 31-01, 31-03 y 31-05-2027, y la
+    # portada decía «0 obligaciones sin fecha». La guarda de `_fechas_vigencia`
+    # deja fuera a los que sí tienen fecha por otro lado (un plazo, una
+    # transición).
+    if inicio in (None, "no especificado") and not _fechas_vigencia(e):
+        return "sin_seccion"
     return None
 
 
@@ -1569,13 +1585,15 @@ def _render_ag_stats(
     # y verlos uno al lado del otro sin explicación se lee como que el
     # dashboard se contradice.
     por_archivo = sum(1 for e in sin_fecha if e.get("_motivo") == "archivo")
-    otras = len(sin_fecha) - por_archivo
+    sin_seccion = sum(1 for e in sin_fecha if e.get("_motivo") == "sin_seccion")
+    otras = len(sin_fecha) - por_archivo - sin_seccion
     ayuda_sf = (
         f"Documentos de los últimos {ANIOS_PENDIENTES} años sin fecha de vigencia. "
         f"Son los mismos del tab «Revisión manual»: {por_archivo} "
-        f"{'modifica' if por_archivo == 1 else 'modifican'} un archivo del MSI y "
+        f"{'modifica' if por_archivo == 1 else 'modifican'} un archivo del MSI, "
         f"{otras} {'declara' if otras == 1 else 'declaran'} la vigencia de una forma "
-        f"que no se pudo resolver"
+        f"que no se pudo resolver y {sin_seccion} no "
+        f"{'tiene' if sin_seccion == 1 else 'tienen'} una sección de vigencia reconocible"
     )
 
     celdas = [
@@ -1706,7 +1724,8 @@ def _render_ag_panel_sinfecha(sin_fecha: list[dict]) -> str:
             'nada queda fuera del calendario.</p></div></section>'
         )
     por_archivo = sum(1 for s in sin_fecha if s["_motivo"] == "archivo")
-    relativas = total - por_archivo
+    sin_seccion = sum(1 for s in sin_fecha if s["_motivo"] == "sin_seccion")
+    relativas = total - por_archivo - sin_seccion
     filas = "".join(
         f'<div class="ag-sf-fila" title="{html.escape(ayuda)}">'
         f'<div class="ag-sf-top"><span>{html.escape(nombre)}</span>'
@@ -1719,7 +1738,11 @@ def _render_ag_panel_sinfecha(sin_fecha: list[dict]) -> str:
             ("Sin fecha legible", relativas, " es-alt",
              "El documento declara cuándo rige de una forma que no se puede "
              "resolver. No tocan archivos del MSI"),
+            ("Sin sección de vigencia", sin_seccion, " es-alt",
+             "No se encontró dónde dice el documento desde cuándo rige: puede "
+             "regir desde su publicación o fijar sus plazos en otra parte del texto"),
         )
+        if n
     )
     lista = "".join(
         f'<div class="ag-sf-item"><b>{html.escape(_etiqueta_documento(e))}</b>'

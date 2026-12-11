@@ -43,7 +43,7 @@ def _frase_flex(texto: str) -> str:
 
 
 _NCG_NUM     = re.compile(
-    _frase("NORMA DE CARÁCTER GENERAL") + r"\s+N[°o]\s*(\d+)", re.IGNORECASE
+    _frase("NORMA DE CARÁCTER GENERAL") + r"\s+N\.?[°ºo]\s*(\d+)", re.IGNORECASE
 )
 _RESOLUCION  = re.compile(
     _frase("Resolución Exenta") + r"\s+N[°o]\s*(\d+)[,.]?\s*" + _frase("de fecha")
@@ -236,9 +236,14 @@ _VENTANA_ENCABEZADO     = 600    # respaldo cuando no hay separador
 # la exigencia de "línea completa" se caía justo en las menciones que el bloque
 # REF parte en dos. La NCG 470/2022 abre con "DEROGA\nNORMA DE CARACTER
 # GENERAL\nN°342." y se identificaba como la 342, la norma que deroga.
+#
+# El punto opcional tras la N es por la NCG 579/2026, que se titula «NORMA DE
+# CARÁCTER GENERAL N.º 579»: sin él quedaba sin identidad ni `ncg`, o sea
+# `parsed: False`, siendo un PDF perfectamente legible. `_NCG_NUM` lo acepta
+# por lo mismo.
 _DOC_IDENTIDAD = re.compile(
     r"^[ \t]*(OFICIO[ \t]+CIRCULAR|CIRCULAR|NORMA[ \t]+DE[ \t]+CAR[ÁA]CTER[ \t]+GENERAL)"
-    r"[ \t]+N[°ºo][ \t]*([\d.]+)[ \t]*$",
+    r"[ \t]+N\.?[°ºo][ \t]*([\d.]+)[ \t]*$",
     re.IGNORECASE | re.MULTILINE,
 )
 
