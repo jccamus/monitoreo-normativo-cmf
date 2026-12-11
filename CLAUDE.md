@@ -507,7 +507,9 @@ Se producen en dos lugares:
   `Modificación NCG`, `Nueva Normativa`, `Circular`, más `"Otro"` si ninguna
   calza. Los patrones se escriben sin tildes y tolerantes a artículo y plural.
   `inferir_tipo_acuerdo` devuelve una (la que se graba);
-  `inferir_tipos_acuerdo`, todas.
+  `inferir_tipos_acuerdo`, todas. «Postergación de vigencia» se lee además en
+  el `tema` del PDF (`_POSTERGA_EN_TEMA`), porque la descripción puede no
+  nombrarla (NCG 583/2026).
 - **`dashboard._tipos_de_entrada`** suma `Derogación`, `Modificación Circular` y
   `Modificación Oficio Circular` desde `_accion_sobre_norma` (la misma función
   que rotula la línea de tiempo, para que no diverjan). La categoría sigue **al

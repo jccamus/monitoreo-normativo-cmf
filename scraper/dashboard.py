@@ -721,7 +721,8 @@ def _tipos_de_entrada(entrada: dict) -> list[str]:
     # Menos las que la descripción aporta sólo porque es la de un acuerdo que
     # aprobó también otro documento: ver `_marcar_heredadas`.
     heredadas = set(entrada.get("_categorias_heredadas") or [])
-    tipos = [t for t in store.inferir_tipos_acuerdo(entrada.get("descripcion_cmf") or "")
+    tipos = [t for t in store.inferir_tipos_acuerdo(entrada.get("descripcion_cmf") or "",
+                                                    entrada.get("tema"))
              if t not in heredadas]
     for tipo_norma, numero in _normas_afectadas_ids(entrada):
         accion = _accion_sobre_norma(entrada, numero, tipo_norma)
@@ -1357,7 +1358,7 @@ def generar_html() -> None:
     # que lo que muestra el dashboard no pueda divergir de lo que se guarda.
     reclasificadas = 0
     for e in entradas:
-        nuevo = store.inferir_tipo_acuerdo(e.get("descripcion_cmf") or "")
+        nuevo = store.inferir_tipo_acuerdo(e.get("descripcion_cmf") or "", e.get("tema"))
         if nuevo != e.get("tipo_acuerdo"):
             e["tipo_acuerdo"] = nuevo
             reclasificadas += 1

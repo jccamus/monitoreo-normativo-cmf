@@ -218,7 +218,21 @@ _TIPO_ACUERDO_RX = tuple(
 )
 
 
-def inferir_tipos_acuerdo(descripcion: str) -> list[str]:
+# La postergación también se lee en el `tema` del PDF, porque la descripción
+# del listado a veces no la nombra: la NCG 583/2026 «AJUSTA LAS DISPOSICIONES
+# TRANSITORIAS DEL CAPÍTULO 8-41» y su tema dice «postergando calendario de
+# implementación de la fórmula de pago mínimo». No se agregó «ajusta las
+# disposiciones transitorias» a `TIPO_ACUERDO_MAP`: ajustar una transitoria no
+# siempre es postergar. Exige el objeto (calendario, vigencia, plazo…): la
+# Circular 2336/2023 «pospone el término de exigencia del archivo C40», que
+# extiende una vigencia en vez de postergarla, queda fuera. Medido el
+# 11-12-2026 sobre todo `data/daily/`: sólo cambia la 583.
+_POSTERGA_EN_TEMA = re.compile(
+    r"(?:POSTERG\w*|POSPON\w*|PRORROG\w*)\s+(?:LA\s+|SU\s+|EL\s+)?"
+    r"(?:ENTRADA\s+EN\s+)?(?:VIGENCIA|APLICACION|PLAZO|CALENDARIO|IMPLEMENTACION)")
+
+
+def inferir_tipos_acuerdo(descripcion: str, tema: str | None = None) -> list[str]:
     """Todas las categorías que calzan, no sólo la primera.
 
     Las categorías no son excluyentes y hay documentos que hacen varias cosas
@@ -235,12 +249,15 @@ def inferir_tipos_acuerdo(descripcion: str) -> list[str]:
     """
     desc = normalizar(descripcion)
     tipos = [tipo for rx, tipo in _TIPO_ACUERDO_RX if rx.search(desc)]
+    if (tema and "Postergación de vigencia" not in tipos
+            and _POSTERGA_EN_TEMA.search(normalizar(tema))):
+        tipos.insert(0, "Postergación de vigencia")
     return tipos or ["Otro"]
 
 
-def inferir_tipo_acuerdo(descripcion: str) -> str:
+def inferir_tipo_acuerdo(descripcion: str, tema: str | None = None) -> str:
     """La categoría principal: la primera que calza, para el campo guardado."""
-    return inferir_tipos_acuerdo(descripcion)[0]
+    return inferir_tipos_acuerdo(descripcion, tema)[0]
 
 
 
@@ -435,7 +452,8 @@ def ensamblar_entrada(raw: dict, parsed: dict) -> dict:
         "sesion": parsed.get("sesion"),
         "ncg": parsed.get("ncg"),
         "documento": parsed.get("documento"),
-        "tipo_acuerdo": inferir_tipo_acuerdo(raw.get("descripcion", "")),
+        "tipo_acuerdo": inferir_tipo_acuerdo(raw.get("descripcion", ""),
+                                             (parsed or {}).get("tema")),
         "descripcion_cmf": raw.get("descripcion", ""),
         "url_documento": raw.get("url_documento"),
         "parsed": parsed.get("parsed", False),
