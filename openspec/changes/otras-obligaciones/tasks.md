@@ -9,8 +9,8 @@
 ## 2. Datos
 
 - [x] 2.1 Recado a la Malla avisando el campo nuevo (`recados/`)
-- [ ] 2.2 `reparse.py --recalcular --desde 2024-07-01 --dry-run`, luego sin `--dry-run`
-- [ ] 2.3 Verificar en `data/daily/` que sólo cambió `obligaciones`
+- [x] 2.2 `reparse.py --recalcular --desde 2024-07-01 --dry-run`, luego sin `--dry-run`
+- [x] 2.3 Verificar en `data/daily/` que sólo cambió `obligaciones`
 
 ## 3. Dashboard
 
@@ -19,9 +19,9 @@
 - [x] 3.3 Hitos `clase: "obligacion"` en `_hitos_agenda`; tarjeta con rótulo, color y enlace en `_render_ag_tarjeta`; filtro por cuerpo y toggle
 - [x] 3.4 Pestaña «Otras obligaciones»: tabla por venir / vencidas, badge de 90 días, salto por `data-clave`
 - [x] 3.5 CSS móvil: clase en cada `<td>` y `grid-template-areas`
-- [ ] 3.6 `dashboard.py` y verificación visual en escritorio y celular
+- [x] 3.6 `dashboard.py` y verificación visual en escritorio y celular
 
 ## 4. Cierre
 
 - [x] 4.1 Sección en `CLAUDE.md`: `obligaciones` y su frontera con `vigencia`
-- [ ] 4.2 Commit y push (previo `git pull`)
+- [x] 4.2 Commit y push (previo `git pull`)

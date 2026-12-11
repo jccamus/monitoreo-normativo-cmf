@@ -329,7 +329,7 @@ que una fecha pase de uno a otro, es un bug.
 - No cuentan como pendientes. Se corrigen con la columna `obligaciones` de
   `revisiones.csv` (`descartar` o `fecha=texto;…`), que no toca la vigencia.
 
-Al 11-12-2026: plazos en 17 documentos desde julio de 2024.
+Al 11-12-2026: plazos en 19 documentos desde julio de 2024.
 
 ## Pendientes y revisión manual
 
