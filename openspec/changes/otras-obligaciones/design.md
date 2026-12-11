@@ -31,8 +31,10 @@ casi siempre «a más tardar el <fecha>» y «tendrán plazo hasta el <fecha>».
 
 **1. Campo propio `obligaciones`, no un tramo de `vigencia`.**
 `[{fecha, precision, texto, sujeto, calculo?}]`. `texto` es la oración (recortada
-a ~300 caracteres) y `sujeto` el sujeto gramatical antes de «deberán» si se
-reconoce, si no nulo. Alternativa descartada: tramos con `tipo: "obligacion"`
+a ~300 caracteres) y `sujeto` lo que precede al verbo modal si abre con
+artículo; si la oración no lo trae, se hereda de la anterior o de la frase que
+abre la lista (`_sujeto_heredado`, agregado al implementar); las impersonales
+quedan nulas. Alternativa descartada: tramos con `tipo: "obligacion"`
 dentro de `vigencia` — rompería la regla de no contaminar la vigencia y a todo
 consumidor que lea `vigencia.plazos`, incluida la Malla.
 
@@ -61,12 +63,14 @@ reparse y a normas futuras. Alternativa descartada: `CORRECCIONES` a mano — no
 escala y la NCG 563/564 ya muestra el patrón.
 
 **5. Calendario + pestaña.**
-Las obligaciones entran a `_hitos_agenda` como hitos con `clase: "obligacion"`:
+Las obligaciones entran a `_hitos_agenda` como hitos con
+`_fuente_vigencia: "obligacion"` y el plazo en `_obligacion`:
 la tarjeta lleva rótulo «Obligación», un color propio (distinto de vigencia y
 de «calculada») y el enlace «ver en Otras obligaciones», que activa la pestaña
-y hace scroll a la fila por `data-clave` (mismo mecanismo que ya salta a
-«Listado completo»). El filtro por cuerpo normativo del riel también las
-filtra. Un toggle en el panel permite ocultarlas del Calendario.
+y hace scroll a la fila por `data-ob` (`clave|fecha`). El filtro por cuerpo
+normativo del riel también las filtra, y el interruptor «Mostrar obligaciones»
+las oculta del riel y de la lista «Más allá de N meses», donde llevan el mismo
+rótulo y enlace.
 
 **6. Pestaña «Otras obligaciones».**
 Tabla: fecha · norma · qué hay que hacer (texto) · sujeto. Dos grupos: «Por
@@ -76,8 +80,10 @@ los próximos 90 días.
 
 **7. Corrección manual.**
 `revisiones.csv` gana una columna `obligaciones` con `descartar` o
-`2027-01-31=texto;…` para reemplazar. Se aplica al renderizar, igual que la
-vigencia.
+`2027-01-31=texto|sujeto;…` para reemplazar (lo vacío conserva lo parseado).
+Se aplica al renderizar, igual que la vigencia, y registra en `manual` qué
+puso la persona para rotular «fecha anotada» distinto de «quién anotado». El
+procedimiento vive en la propia pestaña.
 
 ## Risks / Trade-offs
 

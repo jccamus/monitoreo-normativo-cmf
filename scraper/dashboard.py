@@ -1,12 +1,15 @@
 """Genera docs/index.html implementando los requisitos del brief
 'Propuesta - Cambios Normativos.txt' para periodistas que monitorean la CMF.
 
-Estructura en cuatro pestañas:
+Estructura en cinco pestañas:
 - **Agenda de tareas**: un calendario horizontal de ±6 meses alrededor de hoy,
-  donde cada tarjeta es una fecha en que algo entra a regir. Los meses sin
-  nada agendado se apilan en un mazo. Arriba, tres paneles —cuerpo normativo,
-  proyectos por mes y las obligaciones sin fecha que el eje no puede
-  mostrar— y un buscador sobre todo el corpus.
+  donde cada tarjeta es una fecha en que algo entra a regir o un plazo de
+  cumplimiento («Obligación»). Los meses sin nada agendado se apilan en un
+  mazo. Arriba, tres paneles —cuerpo normativo, proyectos por mes y los
+  documentos sin fecha de vigencia que el eje no puede mostrar— y un buscador
+  sobre todo el corpus.
+- **Otras obligaciones**: los plazos de cumplimiento con fecha que fijan las
+  normas y que no son su vigencia (`_render_obligaciones`).
 - **Cambios relevantes**: agrupados por cuerpo normativo (RAN, CNC, MSI…),
   recortado a los últimos 5 años.
 - **Revisión manual**: los cambios de archivo del MSI sin fecha de vigencia
@@ -865,11 +868,13 @@ def _calculo_de(entrada: dict) -> dict | None:
 
 
 def _hitos_agenda(entradas: list[dict], hoy: datetime) -> list[dict]:
-    """Un hito por cada (documento, mes en que algo suyo entra a regir).
+    """Un hito por cada (documento, mes en que algo suyo entra a regir), más
+    uno por cada plazo de cumplimiento vigente («Obligación»).
 
-    El eje son fechas de vigencia, no documentos: un documento con dos plazos
-    en meses distintos son dos obligaciones y aparece dos veces. Dentro de un
-    mismo mes se muestra una sola vez: son la misma obligación vista dos veces.
+    El eje son fechas, no documentos: un documento con dos plazos de vigencia
+    en meses distintos aparece dos veces. Dentro de un mismo mes una vigencia
+    se muestra una sola vez: es la misma obligación vista dos veces. Los
+    plazos de cumplimiento van uno por fecha (ver el comentario del bucle).
     """
     con_timeline = set(_agrupar_por_norma(entradas).keys())
     hitos: list[dict] = []
@@ -1074,9 +1079,15 @@ def _fecha_obligacion(ob: dict) -> str:
 def _nota_obligacion(ob: dict) -> str:
     """Procedencia de la fecha y plazos que reemplaza, para la celda de detalle."""
     partes = []
-    if ob.get("fuente") == "revision_manual":
-        partes.append('<span class="ob-marca es-manual">confirmada</span>')
-    elif ob.get("calculo"):
+    manual = ob.get("manual") or []
+    if "fecha" in manual:
+        partes.append('<span class="ob-marca es-manual">fecha anotada a mano '
+                      '(revisiones.csv)</span>')
+    elif manual:
+        que = " y ".join({"texto": "texto", "sujeto": "quién"}[k] for k in manual)
+        partes.append(f'<span class="ob-marca es-manual">{que} anotado a mano; '
+                      f'la fecha es la del PDF</span>')
+    if ob.get("calculo") and "fecha" not in manual:
         c = ob["calculo"]
         partes.append(
             f'<span class="ob-marca es-calculada" title="{html.escape(c.get("expresion", ""))}">'
@@ -1135,12 +1146,33 @@ def _render_obligaciones(entradas: list[dict], hoy: datetime) -> str:
         f'<table class="ob-tabla">{cabecera}<tbody>{filas(vencidas)}</tbody></table>'
         f'</details>' if vencidas else ""
     )
+    # Va acá y no sólo en «Así se anota» de Revisión manual: ese panel se
+    # rinde únicamente cuando hay documentos sin vigencia, y corregir un plazo
+    # mal leído no depende de que los haya.
+    como_corregir = (
+        '<details class="rv-como"><summary>¿Un plazo o un «Quién» está mal leído? '
+        'Así se corrige</summary><ol>'
+        '<li><code>git pull</code> y <code>py -X utf8 scraper/revisar.py</code> '
+        '(o <code>python</code>, si tu equipo lo reconoce).</li>'
+        '<li>En <code>data/revisiones.csv</code>, busca la fila del documento por '
+        'su <code>clave</code> (por ejemplo <code>2026_0579</code>); si no está, '
+        'agrégala al final con la clave en la primera columna.</li>'
+        '<li>En la columna <b>obligaciones</b>: <code>descartar</code> los quita; '
+        '<code>2027-01-31=texto|quién;2027-03-31=|quién</code> los reemplaza '
+        '<b>todos</b>, así que hay que repetir cada fecha que deba seguir. Lo que '
+        'se deje vacío conserva lo que se leyó del PDF para esa fecha.</li>'
+        '<li><code>py -X utf8 scraper/dashboard.py</code>, y publicar: '
+        '<code>git add data/revisiones.csv docs/index.html</code>, '
+        '<code>git commit -m "…"</code>, <code>git push</code>.</li>'
+        '</ol><p>Corregir un plazo no cambia la vigencia del documento ni lo saca '
+        'de «Revisión manual».</p></details>'
+    )
     return (
         f'<section id="otras-obligaciones">'
         f'<header><h2>Otras obligaciones</h2>'
         f'<span class="rv-count">{len(por_venir)}</span></header>'
-        f'{intro}<h3 class="ob-h3">Por venir</h3>{cuerpo_venir}{bloque_vencidas}'
-        f'</section>'
+        f'{intro}{como_corregir}<h3 class="ob-h3">Por venir</h3>{cuerpo_venir}'
+        f'{bloque_vencidas}</section>'
     )
 
 
@@ -1161,7 +1193,7 @@ def _motivo_pendiente(e: dict, hoy: datetime) -> str | None:
     """Por qué este documento sigue pendiente de fecha, o None si no lo está.
 
     **Es la única definición de «pendiente»**, y la usan los tres lugares que
-    antes tenían cada uno la suya: la celda «obligaciones sin fecha» de la
+    antes tenían cada uno la suya: la celda «documentos sin fecha de vigencia» de la
     portada (`_sin_fecha_agenda`), el tab «Revisión manual» y `revisar.py`.
     Hasta el 07-10-2026 la portada contaba los documentos en "ver texto" de
     cualquier época y el tab y la planilla sólo los que tocan un archivo del
@@ -1571,7 +1603,7 @@ def _render_revision_manual(entradas: list[dict], hoy: datetime) -> str:
     haya pendientes es información —significa que todo documento reciente
     tiene fecha— y un panel en blanco se lee como si algo hubiera fallado.
 
-    Lista lo mismo que cuenta la portada en «obligaciones sin fecha»: los dos
+    Lista lo mismo que cuenta la portada en «documentos sin fecha de vigencia»: los dos
     salen de `_motivo_pendiente`, a propósito.
     """
     pendientes = [e for e in entradas if _motivo_pendiente(e, hoy)]
@@ -1700,15 +1732,11 @@ def _render_como_anotar() -> str:
         'esta lista <b>y</b> aparece en el Calendario de modificaciones en la '
         'fecha anotada, marcado «confirmada» para no confundirlo con lo que se '
         'extrajo del PDF. Refrescar la planilla nunca pisa lo ya escrito.</p>'
-        # Los plazos de cumplimiento se corrigen en la misma planilla, pero no
-        # son pendientes: el documento no aparece en esta lista por ellos.
-        '<p><b>Plazos de «Otras obligaciones»:</b> si uno está mal leído, la '
-        'columna <b>obligaciones</b> de la fila de ese documento (agrégala a mano '
-        'con su <code>clave</code> si no está) acepta <code>descartar</code> o '
-        '<code>2027-01-31=texto|quién;2027-03-31</code>, que reemplaza todos los '
-        'del documento. Lo que quede vacío conserva lo leído para esa fecha: '
-        '<code>2027-01-31=|Operadores de tarjetas de pago</code> corrige sólo '
-        'la columna «Quién».</p>'
+        # Los plazos de cumplimiento se corrigen en la misma planilla; el
+        # procedimiento está en su pestaña, que existe haya o no pendientes.
+        '<p><b>Plazos de «Otras obligaciones»:</b> se corrigen en la columna '
+        '<b>obligaciones</b> de esta misma planilla; el detalle está en esa '
+        'pestaña.</p>'
         '</details>'
     )
 
@@ -1829,6 +1857,7 @@ def _render_ag_stats(
     lejanos: list[dict], sin_fecha: list[dict], ultima_consulta: str | None,
 ) -> str:
     con_datos = sum(1 for m in calendario if m["items"])
+    n_obligacion = sum(1 for h in en_ventana if h.get("_obligacion"))
     gen_fecha, gen_hora = _fecha_hora_partes(ultima_consulta)
     # El desglose viaja hasta el rótulo: este total y el contador del tab
     # «Revisión manual» cuentan conjuntos distintos —el tab sólo los que tocan
@@ -1848,11 +1877,13 @@ def _render_ag_stats(
     )
 
     celdas = [
-        (str(len(en_ventana)), "hitos de vigencia en la ventana", True, ""),
+        (str(len(en_ventana)), "hitos en la ventana", True,
+         f"{n_obligacion} de ellos son plazos de cumplimiento («Obligación»); "
+         f"el resto, fechas en que algo entra a regir"),
         (f'{con_datos} <span class="ag-de">/ {len(calendario)}</span>',
          "meses con actividad", False, ""),
         (str(len(lejanos)), f"más allá de {MESES_AGENDA} meses", False, ""),
-        (str(len(sin_fecha)), "obligaciones sin fecha", False, ayuda_sf),
+        (str(len(sin_fecha)), "documentos sin fecha de vigencia", False, ayuda_sf),
         (f'<span class="ag-fecha">{html.escape(gen_fecha)}</span> '
          f'<span class="ag-de">{html.escape(gen_hora)}</span>',
          "última actualización", False, ""),
@@ -1967,9 +1998,9 @@ def _render_ag_panel_sinfecha(sin_fecha: list[dict]) -> str:
         # dice es una buena noticia. Va sin el color de alerta, con el mensaje
         # al centro y en el verde que ya usa «Revisión manual» vacío.
         return (
-            '<section class="ag-panel es-sin-pendientes"><h3>Obligaciones sin fecha</h3>'
+            '<section class="ag-panel es-sin-pendientes"><h3>Sin fecha de vigencia</h3>'
             '<div class="ag-sinpend"><b class="ag-num">0</b>'
-            '<p class="ag-sinpend-titulo">No hay obligaciones sin fecha</p>'
+            '<p class="ag-sinpend-titulo">No hay documentos sin fecha de vigencia</p>'
             f'<p class="ag-sinpend-nota">Todo lo publicado en los últimos '
             f'{ANIOS_PENDIENTES} años que genera trabajo tiene una fecha asociada: '
             'nada queda fuera del calendario.</p></div></section>'
@@ -2003,7 +2034,7 @@ def _render_ag_panel_sinfecha(sin_fecha: list[dict]) -> str:
         for e in sin_fecha[:14]
     )
     return (
-        f'<section class="ag-panel es-alerta"><h3>Obligaciones sin fecha</h3>'
+        f'<section class="ag-panel es-alerta"><h3>Sin fecha de vigencia</h3>'
         f'<p class="ag-sub">Publicados en los últimos {ANIOS_PENDIENTES} años, '
         f'generan trabajo pero no tienen cuándo, así que <b>no aparecen en el '
         f'calendario</b>. Son los mismos del tab «Revisión manual».</p>'
@@ -2163,7 +2194,7 @@ def _render_ag_riel(
 
     aviso = (
         f'<div class="ag-nota-riel"><b class="ag-num">{n_sin_fecha}</b> '
-        f'obligaciones sin fecha determinada quedan fuera de este eje — '
+        f'documentos sin fecha de vigencia quedan fuera de este eje — '
         f'están en el panel de arriba.</div>'
         if n_sin_fecha else ""
     )
@@ -2292,6 +2323,9 @@ def _render_ag_tarjeta(h: dict) -> str:
     # lo que permite verificar el dato sin volver al PDF, y la contrapartida
     # de mostrar una fecha que el documento no trae escrita.
     ob = h.get("_obligacion")
+    if ob and "fecha" in (ob.get("manual") or []):
+        cls_fuente, rotulo, ayuda = (
+            "es-manual", "anotada", "Plazo anotado a mano en revisiones.csv")
     calculo = ob.get("calculo") if ob else _calculo_de(h)
     if calculo:
         ayuda = (f"{ayuda}: {calculo.get('expresion', '')}"
@@ -2348,6 +2382,28 @@ def _render_ag_tarjeta(h: dict) -> str:
     )
 
 
+def _render_ag_lejos_item(h: dict) -> str:
+    """Una tarea lejana. Un plazo de cumplimiento se rotula como tal y enlaza a
+    su fila en «Otras obligaciones», igual que su tarjeta en el riel: sin eso,
+    los tramos de la NCG 583 (2027-2029) se leían como vigencias."""
+    ob = h.get("_obligacion")
+    if not ob:
+        return (
+            f'<div class="ag-lejos-item">'
+            f'<span class="ag-lejos-norma">{html.escape(_etiqueta_documento(h))}</span>'
+            f'<span class="ag-lejos-desc">{html.escape(_tema_corto(h, 120))}</span></div>'
+        )
+    return (
+        f'<div class="ag-lejos-item es-obligacion">'
+        f'<span class="ag-lejos-norma">{html.escape(_etiqueta_documento(h))} '
+        f'<span class="ag-chip es-ob">obligación</span></span>'
+        f'<span class="ag-lejos-desc">{html.escape(_normaliza_corto(ob.get("texto") or "", 120))} '
+        f'<button type="button" class="ob-listado ob-en-linea" '
+        f'data-ob="{html.escape(_id_obligacion(h, ob))}">Ver en Otras obligaciones</button>'
+        f'</span></div>'
+    )
+
+
 def _render_ag_lejanos(lejanos: list[dict], hoy: datetime) -> str:
     if not lejanos:
         return ""
@@ -2359,12 +2415,7 @@ def _render_ag_lejanos(lejanos: list[dict], hoy: datetime) -> str:
     for fecha in sorted(por_fecha):
         items = por_fecha[fecha]
         meses = (int(fecha[:4]) * 12 + int(fecha[5:7]) - 1) - ancla
-        filas = "".join(
-            f'<div class="ag-lejos-item">'
-            f'<span class="ag-lejos-norma">{html.escape(_etiqueta_documento(h))}</span>'
-            f'<span class="ag-lejos-desc">{html.escape(_tema_corto(h, 120))}</span></div>'
-            for h in items
-        )
+        filas = "".join(_render_ag_lejos_item(h) for h in items)
         grupos.append(
             f'<div class="ag-lejos-grupo"><div class="ag-lejos-fecha">'
             f'<b class="ag-num">{int(fecha[8:10])} '
@@ -3676,7 +3727,7 @@ _TEMPLATE = """<!DOCTYPE html>
     .ag-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px;
                    margin-right: 5px; vertical-align: -1px; }
 
-    /* Panel de obligaciones sin fecha: el punto ciego del eje temporal. */
+    /* Panel de documentos sin fecha de vigencia: el punto ciego del eje temporal. */
     .ag-panel.es-alerta { border-color: var(--cmf-warning);
                           background: linear-gradient(180deg, var(--cmf-warning-bg) 0 60px,
                                                        var(--surface-card) 60px); }
@@ -3913,6 +3964,8 @@ _TEMPLATE = """<!DOCTYPE html>
     .ag-tarea.es-obligacion.es-vencida { border-left-color: var(--ag-dato-3); }
     .ag-chip.es-ob { background: var(--cmf-teal); color: var(--cmf-white); }
     .ag-fuente.es-obligacion::before { background: var(--cmf-teal); border-radius: 1px; }
+    #agenda.sin-ob .ag-lejos-item.es-obligacion { display: none; }
+    .ob-en-linea { display: inline; margin: 0 0 0 6px; }
     .ag-filtro-fila { display: flex; align-items: center; justify-content: space-between;
                       gap: var(--space-3); flex-wrap: wrap; }
     .ag-toggle-ob { font-size: var(--fs-xs); color: var(--text-muted); display: inline-flex;
@@ -4806,6 +4859,8 @@ _TEMPLATE = """<!DOCTYPE html>
     let ocultarOb = false;
     if (toggleOb) toggleOb.addEventListener('change', function () {
       ocultarOb = !toggleOb.checked;
+      /* La lista «Más allá de N meses» sigue al mismo interruptor. */
+      raiz.classList.toggle('sin-ob', ocultarOb);
       aplicarFiltro();
     });
 

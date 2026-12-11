@@ -161,7 +161,7 @@ pide el texto a la persona usuaria.
 
 - **Agenda de tareas.** Un riel de ±`MESES_AGENDA` meses alrededor de hoy
   (`_calendario_agenda`). La unidad es el **hito**, una fecha en que algo entra a
-  regir (`_hitos_agenda`), no el documento: dos plazos en meses distintos son
+  regir o vence un plazo de cumplimiento (`_hitos_agenda`), no el documento: dos plazos en meses distintos son
   dos tarjetas. Las vigencias inmediatas se fechan con la publicación
   (`_fechas_vigencia`); sin eso, lo más urgente no aparecía en ninguna vista.
   Las fechas **calculadas** por el parser llevan el rótulo «· calculada»
@@ -173,8 +173,10 @@ pide el texto a la persona usuaria.
     botones van **por clase, nunca por `id`**: con `id` duplicado el JS cablea
     sólo la primera copia y la otra queda muerta sin error.
   - Paneles: cuerpo normativo (filtra el riel), proyectos por mes y
-    **`_sin_fecha_agenda`**, las obligaciones que el eje no puede mostrar (ver
-    «Pendientes»).
+    **`_sin_fecha_agenda`**, los documentos sin fecha de vigencia que el eje no
+    puede mostrar (ver «Pendientes»). El rótulo visible es «Sin fecha de
+    vigencia»: hasta el 11-12-2026 decía «obligaciones sin fecha» y chocaba con
+    «Otras obligaciones», que son plazos *con* fecha.
   - «Último cambio publicado» (`_render_ag_ultimo`) reusa `_render_detalle` y el
     orden de `_render_tabla`: si cambias uno, cambia el otro.
   - El buscador (`_indice_busqueda`) mira **todo el corpus**, no la ventana; si
@@ -340,14 +342,19 @@ que una fecha pase de uno a otro, es un bug.
   de los numerales 4.1 y 4.2») o una lista larga de entidades se corrige a
   mano.
 - No cuentan como pendientes. Se corrigen con la columna `obligaciones` de
-  `revisiones.csv` (`descartar` o `fecha=texto;…`), que no toca la vigencia.
+  `revisiones.csv` (`descartar` o `fecha=texto|sujeto;…`), que no toca la
+  vigencia. `revisiones.aplicar` deja en `manual` qué puso la persona
+  (`fecha`, `texto`, `sujeto`): la tarjeta dice «anotada» sólo si la fecha es
+  manual, y la pestaña distingue «fecha anotada» de «quién anotado». El
+  procedimiento está en la propia pestaña, porque «Así se anota» sólo se rinde
+  con pendientes.
 
 Al 11-12-2026: plazos en 19 documentos desde julio de 2024.
 
 ## Pendientes y revisión manual
 
 **Hay una sola definición de «pendiente»: `dashboard._motivo_pendiente`.** La
-usan la celda «obligaciones sin fecha» de la Agenda, el tab «Revisión manual» y
+usan la celda «documentos sin fecha de vigencia» de la Agenda, el tab «Revisión manual» y
 `revisar.py`. Un documento está pendiente si es de los últimos
 `ANIOS_PENDIENTES` (2) años, no está anotado y además:
 

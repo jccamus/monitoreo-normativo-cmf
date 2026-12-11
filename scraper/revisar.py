@@ -5,8 +5,11 @@ La planilla lleva dos clases de columnas:
 - **Contexto** (`norma`, `fecha_documento`, `archivos_detectados`,
   `fechas_candidatas`, `pdf`) — las escribe esta herramienta para que se pueda
   decidir sin abrir el PDF. El cargador las ignora.
-- **Entrada** (`vigencia`, `sin_fecha`, `archivos`, `nota`, `revisado`) — las
-  llena la persona.
+- **Entrada** (`vigencia`, `sin_fecha`, `archivos`, `obligaciones`, `nota`,
+  `revisado`) — las llena la persona. `obligaciones` corrige los plazos de
+  «Otras obligaciones» (`descartar` o `2027-01-31=texto|sujeto;…`); para un
+  documento que no está pendiente se agrega la fila a mano con su `clave`, y
+  se conserva en los refrescos.
 
     git pull                               # 1. traer lo que capturó el robot
     python scraper/revisar.py              # 2. crea o refresca la planilla

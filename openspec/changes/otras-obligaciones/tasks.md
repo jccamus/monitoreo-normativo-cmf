@@ -16,7 +16,7 @@
 
 - [x] 3.1 Reemplazo de plazos (B modifica A + texto igual salvo fecha) al renderizar; probar NCG 563/549 y 564/550
 - [x] 3.2 Columna `obligaciones` en `revisiones.COLUMNAS` y `revisiones.aplicar`
-- [x] 3.3 Hitos `clase: "obligacion"` en `_hitos_agenda`; tarjeta con rótulo, color y enlace en `_render_ag_tarjeta`; filtro por cuerpo y toggle
+- [x] 3.3 Hitos `_fuente_vigencia: "obligacion"` en `_hitos_agenda`; tarjeta con rótulo, color y enlace en `_render_ag_tarjeta`; filtro por cuerpo y toggle
 - [x] 3.4 Pestaña «Otras obligaciones»: tabla por venir / vencidas, badge de 90 días, salto por `data-clave`
 - [x] 3.5 CSS móvil: clase en cada `<td>` y `grid-template-areas`
 - [x] 3.6 `dashboard.py` y verificación visual en escritorio y celular

@@ -20,6 +20,10 @@ commit atribuible en git.
 
 La capa se aplica **al renderizar**, no al guardar: los datos parseados quedan
 intactos y la anotación manda sin necesidad de reparsear nada.
+
+La misma planilla corrige los plazos de cumplimiento («Otras obligaciones»)
+con la columna `obligaciones`; una fila que sólo trae esa columna no toca la
+vigencia ni saca al documento de los pendientes.
 """
 import csv
 import logging
@@ -258,12 +262,19 @@ def aplicar(entradas: list[dict], anotaciones: dict[str, dict]) -> None:
             continue
 
         if anotacion.get("obligaciones") is not None:
+            # `manual` dice qué puso la persona: no es lo mismo confirmar la
+            # fecha que sólo nombrar al sujeto de un plazo que el PDF sí fecha
+            # (NCG 579). El dashboard rotula cada caso por separado.
             parseadas = {o.get("fecha"): o for o in entrada.get("obligaciones") or []}
-            entrada["obligaciones"] = [
-                {**parseadas.get(o["fecha"], {}), **{k: v for k, v in o.items() if v},
-                 "fuente": "revision_manual"}
-                for o in anotacion["obligaciones"]
-            ]
+            nuevas = []
+            for o in anotacion["obligaciones"]:
+                base = parseadas.get(o["fecha"], {})
+                manual = [k for k in ("texto", "sujeto") if o.get(k)]
+                if not base:
+                    manual.insert(0, "fecha")
+                nuevas.append({**base, **{k: v for k, v in o.items() if v},
+                               "fuente": "revision_manual", "manual": manual})
+            entrada["obligaciones"] = nuevas
         if anotacion.get("solo_obligaciones"):
             continue
 

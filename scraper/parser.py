@@ -1841,11 +1841,12 @@ def _parse_vigencia_global(texto_vigencia: str | None, fecha_base: str | None = 
 # elección" (NCG 555) no es fechable, y "30 de enero y 31 de julio de cada año"
 # (NCG 539) es un ciclo, no un hito. Las dos quedan fuera.
 #
-# No se descartan las que caen dentro de una cita: `_en_cita_local` marcaba los
-# tres hitos de la NCG 579 —una comilla de cierre cualquiera más abajo basta—, y
-# el texto citado que inserta una modificación (NCG 554, 563, 564) es justamente
-# la obligación nueva. Lo citado como antecedente lo saca el filtro de fecha:
-# la NCG 524 transcribe plazos de la 494 que vencieron antes de su emisión.
+# No se descartan las que caen dentro de una cita. Medido el 11-12-2026,
+# `_en_cita_local` marcaba los tres hitos de la NCG 579 y el plazo de la 568:
+# las dos insertan su texto entre comillas en otra norma (la Circular N°1 de
+# Operadoras, la NCG 538), y ese texto citado es justamente la obligación
+# nueva. Lo citado como antecedente lo saca el filtro de fecha: la NCG 524
+# transcribe plazos de la 494 que vencieron antes de su propia emisión.
 _OBLIGACION_FECHA = re.compile(
     r"(?:" + _frase_flex("a más tardar") + r"|" + _frase_flex("plazo hasta")
     + r"|" + _frase_flex("plazo máximo hasta") + r"|\bantes\s+del?|\bprevio\s+al?)"
