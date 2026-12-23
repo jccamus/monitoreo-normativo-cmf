@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T17:45:30.253275+00:00",
+  "new_entries": [
+    {
+      "clave": "0000_0000",
+      "fecha": "1979-07-06",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": null,
+      "documento": {
+        "tipo": "Oficio Circular",
+        "numero": 3251,
+        "anio": 1979,
+        "fuente": "url"
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "IMPARTE INSTRUCCIONES SOBRE AGENTES COLOCADORES DE CUOTAS DE FONDOS MUTUOS",
+      "url_documento": "https://www.cmfchile.cl/normativa/ofc_3251_1979.pdf",
+      "parsed": false,
+      "modifica": [],
+      "vigencia": {
+        "inicio": "no especificado",
+        "fuente": "ninguna"
+      },
+      "ran_referencias": [],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "obligaciones": [],
+      "tema": "",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      }
+    },
+    {
+      "clave": "0000_0014",
+      "fecha": "2023-12-12",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": 500,
+      "documento": {
+        "tipo": "NCG",
+        "numero": 500,
+        "fuente": "pdf"
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "EJECUTA ACUERDO DEL CONSEJO DE LA COMISIÓN PARA EL MERCADO FINANCIERO QUE APRUEBA NORMA DE CARÁCTER GENERAL QUE DICTA INSTRUCCIONES Y ARCHIVO NORMATIVO PARA EL CUMPLIMIENTO DE LO DISPUESTO EN EL ARTÍCULO 28 DE LA LEY N°14.908 SOBRE ABANDONO DE FAMILIA Y PAGO DE PENSIONES ALIMENTICIAS",
+      "url_documento": "https://www.cmfchile.cl/sitio/aplic/serdoc/ver_sgd.php?s567=ca7d9fc809cdba737843f1b551fb4497VFdwQmVVMTZSWGxOUkZVd1RtcEZNazVCUFQwPQ==&secuencia=-1&t=1798047616",
+      "parsed": true,
+      "modifica": [],
+      "vigencia": {
+        "inicio": "2024-06-01",
+        "fuente": "seccion"
+      },
+      "ran_referencias": [
+        "18-3"
+      ],
+      "msi_referencias": [
+        {
+          "contexto": "ón y las contenidas en el archivo normativo T 01 que se incorpora\na la sección “Otros Sistemas” del Manual de Sistema de Información de Bancos,\nestablecido por el Capítulo 18-3 de la Recopilación Actualizada de Normas (RAN),\nel que"
+        }
+      ],
+      "archivos_afectados": [
+        {
+          "accion": "modificar",
+          "nombre": "T01",
+          "vigencia": "2024-06-01"
+        }
+      ],
+      "obligaciones": [],
+      "tema": "Dicta instrucciones y archivo normativo para el cumplimiento de lo dispuesto en el artículo 28 de la Ley N°14.908 sobre abandono de familia y pago de pensiones alimenticias",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      }
+    },
+    {
+      "clave": "0000_1720",
+      "fecha": "2023-12-05",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": 499,
+      "documento": {
+        "tipo": "NCG",
+        "numero": 499,
+        "fuente": "pdf"
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "EJECUTA ACUERDO DEL CONSEJO DE LA COMISION PARA EL MERCADO FINANCIERO QUE APRUEBA PROPUESTA NORMATIVA QUE IMPARTE INSTRUCCIONES RELATIVAS AL ENVIO DE INFORMACIÓN SOBRE INSTRUMENTOS DE LA CARTERA PROPIA DE LOS INTERMEDIARIOS DE VALORES. DEROGA CIRCULAR N°1720 DE 2004.",
+      "url_documento": "https://www.cmfchile.cl/sitio/aplic/serdoc/ver_sgd.php?s567=79b0ad592c4a7ef10fde76c6ed1736ceVFdwQmVVMTZSWGxOUkZWNlRrUkJOVTVuUFQwPQ==&secuencia=-1&t=1798047616",
+      "parsed": true,
+      "modifica": [
+        {
+          "norma": "Circular N°1720",
+          "numero_norma": 1720,
+          "tipo_norma": "Circular",
+          "seccion_romana": null,
+          "acciones": [
+            "Derógase"
+          ],
+          "vigencia": {},
+          "fuente": "descripcion_cmf"
+        }
+      ],
+      "vigencia": {
+        "inicio": "inmediata",
+        "fuente": "seccion"
+      },
+      "ran_referencias": [],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "obligaciones": [],
+      "tema": "IMPARTE INSTRUCCIONES RELATIVAS AL ENVIO DE INFORMACIÓN SOBRE INSTRUMENTOS DE LA CARTERA PROPIA DE LOS INTERMEDIARIOS DE VALORES. DEROGA CIRCULAR N°1720 DE 2004",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      }
+    },
+    {
+      "clave": "0000_0003",
+      "fecha": "2023-11-09",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": null,
+      "ncg": null,
+      "documento": {
+        "tipo": "Circular",
+        "numero": 2340,
+        "fuente": "pdf"
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "EJECUTA ACUERDO DEL CONSEJO DE LA COMISIÓN PARA EL MERCADO\nFINANCIERO QUE APRUEBA DEROGACIÓN DE LA CARTA CIRCULAR N° 3 DE 2008 (EX SBIF AHORA CMF). Y QUE EXCLUYE LA DISPOSICIÓN DE LOS TRAMITES PREVISTOS EN EL INCISO PRIMERO DEL NUMERAL 3 DEL ARTÍCULO 20 DEL D.L. N°3.538.",
+      "url_documento": "https://www.cmfchile.cl/sitio/aplic/serdoc/ver_sgd.php?s567=923780e8be03b3474f234001fa25ae29VFdwQmVVMTZSWGhOUkZFelRWUkpkMDVuUFQwPQ==&secuencia=-1&t=1798047616",
+      "parsed": true,
+      "modifica": [],
+      "vigencia": {
+        "inicio": "no especificado",
+        "fuente": "ninguna"
+      },
+      "ran_referencias": [
+        "1-7"
+      ],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "obligaciones": [],
+      "tema": "Instrucciones sobre transferencias electrónicas y funcionamiento de cámaras de compensación de pagos de bajo valor. Deroga instrucción",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      }
+    },
+    {
+      "clave": "0000_0001",
+      "fecha": "2023-10-11",
+      "fecha_fuente": "pdf",
+      "resolucion": null,
+      "sesion": {
+        "tipo": "Ordinaria",
+        "numero": 359,
+        "fecha": "2023-09-28"
+      },
+      "ncg": 498,
+      "documento": {
+        "tipo": "NCG",
+        "numero": 498,
+        "fuente": "pdf"
+      },
+      "tipo_acuerdo": "Otro",
+      "descripcion_cmf": "REGULA LAS ACTIVIDADES COMPLEMENTARIAS QUE PUEDEN SER DESARROLLADAS POR LAS EMPRESAS OPERADORAS DE TARJETAS DE PAGO, Y MODIFICA LA CIRCULAR N°1 SOBRE EMPRESAS OPERADORAS DE TARJETAS DE PAGO Y EL CAPÍTULO 11-6 DE LA RECOPILACIÓN ACTUALIZADA DE NORMAS PARA BANCOS",
+      "url_documento": "https://www.cmfchile.cl/sitio/aplic/serdoc/ver_sgd.php?s567=54222d35ed64a7b2d9dc0fe073ec4d8dVFdwQmVVMTZSWGROUkZGNVQwUlplazUzUFQwPQ==&secuencia=-1&t=1798047616",
+      "parsed": true,
+      "modifica": [
+        {
+          "norma": "Circular N°1",
+          "numero_norma": 1,
+          "tipo_norma": "Circular",
+          "seccion_romana": null,
+          "acciones": [
+            "Modifícase"
+          ],
+          "vigencia": {},
+          "fuente": "descripcion_cmf"
+        }
+      ],
+      "vigencia": {
+        "inicio": "no especificado",
+        "fuente": "ninguna"
+      },
+      "ran_referencias": [
+        "11-6"
+      ],
+      "msi_referencias": [],
+      "archivos_afectados": [],
+      "obligaciones": [],
+      "tema": "Regula las actividades complementarias que pueden ser desarrolladas por las Empresas Operadoras de Tarjetas de Pago, y modifica la Circular N°1 sobre Empresas Operadoras de Tarjetas de Pago y el Capítulo 11-6 de la Recopilación Actualizada de Normas para bancos",
+      "resumen_acciones": [],
+      "otras_series": [],
+      "relaciones_cmf": {
+        "modifica_a": [],
+        "deroga_a": []
+      }
+    }
+  ]
+}
